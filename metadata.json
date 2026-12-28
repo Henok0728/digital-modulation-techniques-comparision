@@ -1,0 +1,6 @@
+{
+  "name": "ModLab — Digital Modulation & AWGN Simulator",
+  "description": "Interactive digital modulation and AWGN channel simulator featuring real symbol generation, ML detection, BER/SER curves, fair comparisons, cost modeling, and link selection challenges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
