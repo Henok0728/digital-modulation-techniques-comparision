@@ -448,14 +448,14 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ onLoadScenario }) 
                   setCustomTargetBer(scenario.targetBer);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="px-3.5 py-2 text-xs font-semibold text-[#1D4ED8] bg-white border border-[#1D4ED8] hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#1D4ED8] bg-white border border-[#1D4ED8] hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Test in Checker
               </button>
               <button
                 type="button"
                 onClick={() => onLoadScenario(scenario)}
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Load into Simulator
               </button>
@@ -475,7 +475,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ onLoadScenario }) 
                   Minimum energy-to-noise ratio to hit target BER
                 </div>
               </div>
-              <div className="font-mono text-2xl font-bold tabular-nums text-[#0A0A0A] shrink-0">
+              <div className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#0A0A0A] shrink-0">
                 {recReqEb.toFixed(2)} <span className="text-xs font-medium text-[#475569]">dB</span>
               </div>
             </div>
@@ -486,7 +486,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ onLoadScenario }) 
                   Expected bit error rate at {scenario.ebN0Db.toFixed(1)} dB
                 </div>
               </div>
-              <div className="font-mono text-2xl font-bold tabular-nums text-[#DC2626] shrink-0">
+              <div className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#DC2626] shrink-0">
                 {recBerAtOp < 1e-8 ? '< 1e-8' : recBerAtOp.toExponential(1)}
               </div>
             </div>
@@ -499,7 +499,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ onLoadScenario }) 
                   Channel width required for {scenario.bitRateMbps} Mbps
                 </div>
               </div>
-              <div className="font-mono text-2xl font-bold tabular-nums text-[#1D4ED8] shrink-0">
+              <div className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#1D4ED8] shrink-0">
                 {recBw.bandwidthMHz.toFixed(2)} <span className="text-xs font-medium text-[#475569]">MHz</span>
               </div>
             </div>
@@ -512,7 +512,7 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ onLoadScenario }) 
                   Payload bits carried per Hz of bandwidth
                 </div>
               </div>
-              <div className="font-mono text-2xl font-bold tabular-nums text-[#0A0A0A] shrink-0">
+              <div className="font-mono text-xl sm:text-2xl font-bold tabular-nums text-[#0A0A0A] shrink-0">
                 {recBw.spectralEfficiency.toFixed(2)} <span className="text-xs font-medium text-[#475569]">b/s/Hz</span>
               </div>
             </div>

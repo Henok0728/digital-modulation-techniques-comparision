@@ -136,9 +136,9 @@ export const AboutView: React.FC<AboutViewProps> = ({
             Every text message, video call, and Wi-Fi download travels through the air as invisible
             radio waves made of 1s and 0s. <strong>Digital modulation</strong> is simply the rulebook
             for reshaping a wave’s timing or height to encode those bits.{' '}
-            <strong>ModLab</strong> lets you actually send thousands of bits, add realistic radio
-            static (noise), watch how often the receiver makes mistakes, and compare which scheme
-            fits real-world links best.
+            <strong>DCP Analysis</strong> (Digital Communication Performance Analysis) lets you
+            actually send thousands of bits, add realistic radio static (noise), watch how often the
+            receiver makes mistakes, and compare which scheme fits real-world links best.
           </p>
         </div>
 
@@ -146,14 +146,14 @@ export const AboutView: React.FC<AboutViewProps> = ({
           <button
             type="button"
             onClick={onOpenSimulator}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap cursor-pointer"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap cursor-pointer"
           >
             Open Simulator
           </button>
           <button
             type="button"
             onClick={onOpenChallenge}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap cursor-pointer"
           >
             Choose the right modulation
           </button>
@@ -164,35 +164,35 @@ export const AboutView: React.FC<AboutViewProps> = ({
       <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
         {/* Vertical Larger Project Snapshot KPI Stack */}
         <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
-              <span className="text-xs font-semibold text-[#475569]">Modulations Covered</span>
-              <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">Modulations Covered</span>
+              <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#1D4ED8]">01</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+            <div className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
               5 Schemes
             </div>
-            <div className="mt-1 text-xs text-[#334155]">BPSK, QPSK, 8-PSK, 16-QAM, 64-QAM</div>
+            <div className="mt-1 text-[11px] sm:text-xs text-[#334155]">BPSK, QPSK, 8-PSK, 16-QAM, 64-QAM</div>
           </div>
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
-              <span className="text-xs font-semibold text-[#475569]">Bits Per Pulse Range</span>
-              <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">Bits Per Pulse Range</span>
+              <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#DC2626]">02</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
-              1–6 <span className="text-sm font-medium text-[#475569]">bits</span>
+            <div className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              1–6 <span className="text-xs sm:text-sm font-medium text-[#475569]">bits</span>
             </div>
-            <div className="mt-1 text-xs text-[#334155]">From ultra-safe to dense 16-QAM / 64-QAM</div>
+            <div className="mt-1 text-[11px] sm:text-xs text-[#334155]">From ultra-safe to dense 16-QAM / 64-QAM</div>
           </div>
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
-              <span className="text-xs font-semibold text-[#475569]">Max Live Batch</span>
-              <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+              <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">Max Live Batch</span>
+              <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#1D4ED8]">03</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
-              100k <span className="text-sm font-medium text-[#475569]">bits</span>
+            <div className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+              500k <span className="text-xs sm:text-sm font-medium text-[#475569]">bits</span>
             </div>
-            <div className="mt-1 text-xs text-[#334155]">Real random noise in your browser</div>
+            <div className="mt-1 text-[11px] sm:text-xs text-[#334155]">Real random noise in your browser</div>
           </div>
         </div>
 
@@ -320,8 +320,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
             Core Mathematical Model (LaTeX Formulas)
           </h2>
           <p className="mt-1 text-sm text-[#475569]">
-            Below are the exact equations inside ModLab’s engine, followed by a plain-English guide
-            to every symbol so anyone can follow what each formula actually means.
+            Below are the exact equations inside DCP Analysis’s engine, followed by a plain-English
+            guide to every symbol so anyone can follow what each formula actually means.
           </p>
         </div>
 

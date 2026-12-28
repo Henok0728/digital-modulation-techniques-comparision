@@ -207,7 +207,7 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => selectMode(tab.id)}
-              className={`px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border cursor-pointer ${
+              className={`px-2.5 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border cursor-pointer ${
                 mode === tab.id
                   ? tab.id === 'head-to-head'
                     ? 'bg-[#DC2626] text-white border-[#DC2626]'
@@ -226,14 +226,14 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
         <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
           {/* Vertical Larger KPI Stack */}
           <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-            <div className="flex-1 flex flex-col justify-center p-5 space-y-3">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5 space-y-3">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">
                   Shared {h2hMetric === 'ebn0' ? 'Eb/N0' : 'Es/N0 (SNR)'}
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
               </div>
-              <div className="font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              <div className="font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                 {h2hLevelDb.toFixed(1)} <span className="text-sm font-medium text-[#475569]">dB</span>
               </div>
               <input
@@ -278,12 +278,12 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Power Penalty @ 10⁻⁴</span>
                 <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
                 +{(h2hReq64 - h2hReq16).toFixed(2)}{' '}
                 <span className="text-sm font-medium text-[#475569]">dB</span>
               </div>
@@ -292,12 +292,12 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Bandwidth Saved</span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                 −33.3<span className="text-sm font-medium text-[#475569]">%</span>
               </div>
               <div className="mt-1 text-xs text-[#334155]">
@@ -305,7 +305,7 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5 space-y-2">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5 space-y-2">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Live Batch Controls</span>
                 <span className="font-mono text-[11px] font-semibold text-[#0A0A0A]">04</span>
@@ -546,14 +546,14 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
         <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
           {/* Vertical Larger KPI Stack */}
           <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">
                   Fixed <MathTex tex="E_b/N_0" />
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                 {fixedEbN0.toFixed(1)} <span className="text-sm font-medium text-[#475569]">dB</span>
               </div>
               <input
@@ -569,12 +569,12 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               />
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Lowest BER</span>
                 <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
                 {bestBerSameEbN0.id}
               </div>
               <div className="mt-1 font-mono text-xs tabular-nums text-[#DC2626]">
@@ -582,12 +582,12 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Narrowest Bandwidth</span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                 {minBwSameEbN0.bwMHz.toFixed(2)}{' '}
                 <span className="text-sm font-medium text-[#475569]">MHz</span>
               </div>
@@ -699,14 +699,14 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
         <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
           {/* Vertical Larger KPI Stack */}
           <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">
                   Fixed Bandwidth <MathTex tex="B" />
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                 {fixedBwMHz} <span className="text-sm font-medium text-[#475569]">MHz</span>
               </div>
               <input
@@ -722,14 +722,14 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               />
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">
                   Fixed Channel SNR (<MathTex tex="E_s/N_0" />)
                 </span>
                 <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
                 {channelSnrDb} <span className="text-sm font-medium text-[#475569]">dB</span>
               </div>
               <input
@@ -745,12 +745,12 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               />
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Highest Bit Rate</span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
                 {topRbRow.achievedRb.toFixed(1)}{' '}
                 <span className="text-sm font-medium text-[#475569]">Mbps</span>
               </div>
@@ -850,12 +850,12 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
         <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
           {/* Vertical Larger KPI Stack */}
           <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Target BER</span>
                 <span className="font-mono text-[11px] font-semibold text-[#DC2626]">01</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
                 <MathTex tex={`10^{${Math.round(Math.log10(targetBer))}}`} />
               </div>
               <div className="mt-3 flex flex-wrap gap-1">
@@ -876,24 +876,24 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </div>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Lowest Power Required</span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
                 {lowestEbRow.reqEbN0.toFixed(2)}{' '}
                 <span className="text-sm font-medium text-[#475569]">dB</span>
               </div>
               <div className="mt-1 text-xs text-[#334155]">{lowestEbRow.id} (reference floor)</div>
             </div>
 
-            <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-xs font-semibold text-[#475569]">Narrowest Bandwidth</span>
                 <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
               </div>
-              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                 {narrowestBerRow.bwMHz.toFixed(2)}{' '}
                 <span className="text-sm font-medium text-[#475569]">MHz</span>
               </div>

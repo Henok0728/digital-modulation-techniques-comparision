@@ -132,7 +132,7 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `modlab_${modulation.toLowerCase()}_${isGray ? 'gray' : 'binary'}_sweep.csv`;
+    link.download = `dcp_analysis_${modulation.toLowerCase()}_${isGray ? 'gray' : 'binary'}_sweep.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -183,23 +183,35 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#0A0A0A] flex flex-col">
-      {/* Header with brand wordmark left and unified navigation rightmost */}
+      {/* Header with DCP Analysis logo + wordmark left and unified navigation rightmost */}
       <header className="sticky top-0 z-30 border-b-2 border-[#1D4ED8] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6">
-          {/* Brand Wordmark */}
+        <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-4 lg:gap-8 px-3 sm:px-6">
+          {/* Brand Logo + Wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('simulator')}
-            className="rounded-none text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
+            className="flex items-center gap-2.5 rounded-none text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="text-[#1D4ED8]">Mod</span>
-            <span className="text-[#0A0A0A]">Lab</span>
+            <img
+              src="/assets/aistudio/logo_06b6cd05.jpg"
+              alt="DCP Analysis antenna logo"
+              className="h-8 w-8 sm:h-9 sm:w-9 rounded-md object-cover border border-slate-300 shrink-0"
+            />
+            <span className="flex flex-col leading-tight">
+              <span className="text-base sm:text-lg font-bold tracking-tight">
+                <span className="text-[#1D4ED8]">DCP</span>{' '}
+                <span className="text-[#0A0A0A]">Analysis</span>
+              </span>
+              <span className="hidden lg:block text-[10px] font-medium text-[#475569]">
+                Digital Communication Performance Analysis
+              </span>
+            </span>
           </button>
 
           {/* Rightmost Primary Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            className="hidden md:flex items-center gap-4 lg:gap-6 text-xs lg:text-sm font-medium"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
@@ -208,7 +220,7 @@ export default function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative rounded-none py-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative rounded-none py-4 lg:py-5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'text-[#1D4ED8] font-semibold'
                       : 'text-[#0A0A0A] hover:text-[#1D4ED8]'
@@ -236,7 +248,7 @@ export default function App() {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`rounded-none px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 ${
+                className={`rounded-none px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap shrink-0 border-b-2 ${
                   active
                     ? 'border-[#DC2626] text-[#1D4ED8]'
                     : 'border-transparent text-[#0A0A0A]'
@@ -250,7 +262,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-3 py-4 sm:px-6 sm:py-6">
         {activeTab === 'simulator' && (
           <div className="grid gap-6 lg:grid-cols-[310px_1fr] items-start">
             {/* LEFT CONTROL RAIL */}
@@ -490,14 +502,14 @@ export default function App() {
                     {isGray ? 'Gray mapping' : 'Binary (non-Gray) mapping'} · Seed {seed}
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => {
                       setComparisonMode('head-to-head');
                       setActiveTab('comparisons');
                     }}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     16-QAM vs 64-QAM
                   </button>
@@ -507,14 +519,14 @@ export default function App() {
                       setComparisonMode('same-ebn0');
                       setActiveTab('comparisons');
                     }}
-                    className="px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] bg-white border border-[#1D4ED8] hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-[#1D4ED8] bg-white border border-[#1D4ED8] hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Fair Comparisons
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('validation')}
-                    className="px-3 py-1.5 text-xs font-semibold text-[#0A0A0A] bg-white border border-slate-300 hover:border-[#0A0A0A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-[#0A0A0A] bg-white border border-slate-300 hover:border-[#0A0A0A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Validate Math
                   </button>
@@ -523,7 +535,7 @@ export default function App() {
 
               {/* Zero-Error Guardrail Notice */}
               {result.bitErrors === 0 && (
-                <div className="border border-[#DC2626] bg-red-50/70 px-4 py-3 text-xs leading-relaxed text-[#0A0A0A]">
+                <div className="border border-[#DC2626] bg-red-50/70 px-3.5 py-2.5 sm:px-4 sm:py-3 text-[11px] sm:text-xs leading-relaxed text-[#0A0A0A]">
                   <strong className="text-[#DC2626]">
                     *Zero errors observed — NOT proof that <MathTex tex="\mathrm{BER} = 0" />.
                   </strong>{' '}
@@ -539,16 +551,16 @@ export default function App() {
               )}
 
               {/* Primary Stage: Tall Vertical KPI Column + Constellation Diagram */}
-              <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+              <div className="grid gap-4 sm:gap-6 xl:grid-cols-[270px_1fr] items-stretch">
                 {/* Vertical Larger KPI Stack */}
                 <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-                  <div className="flex-1 flex flex-col justify-center p-5">
+                  <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#475569]">Measured BER</span>
-                      <span className="font-mono text-[11px] font-semibold text-[#DC2626]">01</span>
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">Measured BER</span>
+                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#DC2626]">01</span>
                     </div>
                     <div
-                      className={`mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums ${
+                      className={`mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums ${
                         result.bitErrors === 0 ? 'text-[#DC2626]' : 'text-[#0A0A0A]'
                       }`}
                     >
@@ -556,10 +568,10 @@ export default function App() {
                         ? `< ${result.berBounds.ruleOfThreeUpper.toExponential(2)}*`
                         : result.measuredBer.toExponential(3)}
                     </div>
-                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                    <div className="mt-1 sm:mt-1.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#334155]">
                       {result.bitErrors.toLocaleString()} / {result.bitsTransmitted.toLocaleString()} bits
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#1D4ED8]">
+                    <div className="mt-0.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#1D4ED8]">
                       Theory:{' '}
                       {result.theoreticalBer < 1e-8
                         ? '< 1e-8'
@@ -567,20 +579,20 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col justify-center p-5">
+                  <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#475569]">Measured SER</span>
-                      <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02</span>
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">Measured SER</span>
+                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#1D4ED8]">02</span>
                     </div>
-                    <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                    <div className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
                       {result.symbolErrors === 0
                         ? '0 obs.'
                         : result.measuredSer.toExponential(3)}
                     </div>
-                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                    <div className="mt-1 sm:mt-1.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#334155]">
                       {result.symbolErrors.toLocaleString()} / {result.symbolsTransmitted.toLocaleString()} syms
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#1D4ED8]">
+                    <div className="mt-0.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#1D4ED8]">
                       Theory:{' '}
                       {result.theoreticalSer < 1e-8
                         ? '< 1e-8'
@@ -588,40 +600,40 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col justify-center p-5">
+                  <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#475569]">
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">
                         Occupied Bandwidth (<MathTex tex="B" />)
                       </span>
-                      <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#1D4ED8]">03</span>
                     </div>
-                    <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+                    <div className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
                       {bw.bandwidthMHz.toFixed(2)}{' '}
-                      <span className="text-sm font-medium text-[#475569]">MHz</span>
+                      <span className="text-xs sm:text-sm font-medium text-[#475569]">MHz</span>
                     </div>
-                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                    <div className="mt-1 sm:mt-1.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#334155]">
                       <MathTex tex="R_s" /> = {bw.symbolRateMBaud.toFixed(2)} MBaud
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#475569]">
+                    <div className="mt-0.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#475569]">
                       Roll-off <MathTex tex="\alpha" /> = {rollOffAlpha.toFixed(2)}
                     </div>
                   </div>
 
-                  <div className="flex-1 flex flex-col justify-center p-5">
+                  <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
                     <div className="flex items-baseline justify-between">
-                      <span className="text-xs font-semibold text-[#475569]">
+                      <span className="text-[11px] sm:text-xs font-semibold text-[#475569]">
                         Spectral Efficiency (<MathTex tex="\eta" />)
                       </span>
-                      <span className="font-mono text-[11px] font-semibold text-[#DC2626]">04</span>
+                      <span className="font-mono text-[10px] sm:text-[11px] font-semibold text-[#DC2626]">04</span>
                     </div>
-                    <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                    <div className="mt-1.5 sm:mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
                       {bw.spectralEfficiency.toFixed(2)}{' '}
-                      <span className="text-sm font-medium text-[#475569]">b/s/Hz</span>
+                      <span className="text-xs sm:text-sm font-medium text-[#475569]">b/s/Hz</span>
                     </div>
-                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                    <div className="mt-1 sm:mt-1.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#334155]">
                       Ideal (<MathTex tex="\alpha=0" />): {bw.idealSpectralEfficiency.toFixed(2)} b/s/Hz
                     </div>
-                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#475569]">
+                    <div className="mt-0.5 font-mono text-[10px] sm:text-[11px] tabular-nums text-[#475569]">
                       <MathTex tex="d_{\min}" /> = {activeSpec.dMin.toFixed(3)}
                     </div>
                   </div>
@@ -973,17 +985,50 @@ export default function App() {
         )}
       </main>
 
-      {/* Clean quiet footer */}
-      <footer className="border-t border-slate-200 bg-white mt-8">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2 px-4 py-4 text-xs text-[#475569] sm:px-6">
-          <span>ModLab · Uncoded AWGN Baseband Modulation Simulator</span>
-          <button
-            type="button"
-            onClick={() => setActiveTab('about')}
-            className="hover:text-[#1D4ED8] transition-colors cursor-pointer"
-          >
-            About &amp; Equations · BPSK · QPSK · 8-PSK · 16-QAM · 64-QAM
-          </button>
+      {/* Branded Footer for DCP Analysis */}
+      <footer className="border-t-2 border-[#1D4ED8] bg-[#F6F8FA] mt-10">
+        <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <img
+                src="/assets/aistudio/logo_06b6cd05.jpg"
+                alt="DCP Analysis antenna logo"
+                className="h-10 w-10 rounded-md object-cover border border-slate-300 shrink-0"
+              />
+              <div className="leading-tight">
+                <div className="text-sm font-bold text-[#0A0A0A]">
+                  <span className="text-[#1D4ED8]">DCP</span> Analysis
+                </div>
+                <div className="text-xs text-[#475569]">
+                  Digital Communication Performance Analysis
+                </div>
+                <div className="text-[11px] text-[#64748B] mt-0.5">
+                  BPSK · QPSK · 8-PSK · 16-QAM · 64-QAM (Uncoded AWGN Baseband)
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-[#334155]">
+              {navItems.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(item.id);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="rounded-none hover:text-[#1D4ED8] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3 text-[11px] text-[#64748B]">
+            <span>© {new Date().getFullYear()} DCP Analysis — Digital Communication Performance Analysis</span>
+            <span>Real-time AWGN Monte Carlo &amp; Analytical Modulation Study</span>
+          </div>
         </div>
       </footer>
     </div>

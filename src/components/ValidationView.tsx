@@ -175,14 +175,14 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
           <button
             type="button"
             onClick={onRerunChecks}
-            className="px-4 py-2 text-xs font-semibold text-[#0A0A0A] bg-white border border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-[#0A0A0A] bg-white border border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             New Random Seed
           </button>
           <button
             type="button"
             onClick={onRunHighSample}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="px-3 py-1.5 sm:px-4 sm:py-2 text-[11px] sm:text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Run 500,000-Bit Proof
           </button>
@@ -219,12 +219,12 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
       <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
         {/* Vertical Larger KPI Stack */}
         <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-semibold text-[#475569]">Checks Passing</span>
               <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+            <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
               {passCount} / {checks.length}
             </div>
             <div className="mt-1 text-xs text-[#334155]">
@@ -232,27 +232,27 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-semibold text-[#475569]">
                 Empirical Energy <MathTex tex="\hat{E}_s" />
               </span>
               <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+            <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
               {result.empiricalEs.toFixed(4)}
             </div>
             <div className="mt-1 text-xs text-[#334155]">Target normalized value: 1.0000</div>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-semibold text-[#475569]">
                 Empirical Variance <MathTex tex="\hat{\sigma}^2" />
               </span>
               <span className="font-mono text-[11px] font-semibold text-[#DC2626]">03</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+            <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
               {empSigma2Avg.toFixed(4)}
             </div>
             <div className="mt-1 text-xs text-[#334155]">
@@ -260,14 +260,14 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
             </div>
           </div>
 
-          <div className="flex-1 flex flex-col justify-center p-5">
+          <div className="flex-1 flex flex-col justify-center p-4 sm:p-5">
             <div className="flex items-baseline justify-between">
               <span className="text-xs font-semibold text-[#475569]">
                 Detection Limit <MathTex tex="1/N" />
               </span>
               <span className="font-mono text-[11px] font-semibold text-[#DC2626]">04</span>
             </div>
-            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+            <div className="mt-2 font-mono text-xl sm:text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
               {result.berBounds.detectionLimit.toExponential(1)}
             </div>
             <div className="mt-1 text-xs text-[#334155]">
