@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { RefreshCw, Play, RotateCcw, Compass } from 'lucide-react';
+import { RefreshCw, Play, RotateCcw, Download } from 'lucide-react';
 import {
   MODULATION_ORDER,
   MODULATIONS,
@@ -25,7 +25,7 @@ import { MathTex } from './components/MathTex';
 type ActiveTab = 'simulator' | 'comparisons' | 'cost' | 'validation' | 'about' | 'challenge';
 type InspectorTab = 'bitmap' | 'inspector' | 'sweep';
 
-const BIT_COUNT_OPTIONS = [1000, 5000, 10000, 20000, 50000, 100000];
+const BIT_COUNT_OPTIONS = [1000, 10000, 20000, 50000, 200000, 500000];
 
 const DEFAULT_CONFIG = {
   modulation: '16-QAM' as ModulationId,
@@ -40,6 +40,9 @@ const DEFAULT_CONFIG = {
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('bitmap');
+  const [comparisonMode, setComparisonMode] = useState<
+    'head-to-head' | 'same-ebn0' | 'same-bandwidth' | 'same-ber'
+  >('head-to-head');
 
   // Simulator parameters
   const [modulation, setModulation] = useState<ModulationId>(DEFAULT_CONFIG.modulation);
@@ -100,12 +103,40 @@ export default function App() {
       : [];
 
   const handleRunSweep = () => {
-    const bitsPerPoint = Math.min(Math.max(bitCount, 12000), 40000);
-    const dbValues = [-2, 0, 2, 4, 6, 8, 10, 12, 14, 16];
+    const bitsPerPoint = Math.min(Math.max(bitCount, 12000), 60000);
+    const dbValues = [-2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22];
     const pts = runEbN0Sweep(modulation, isGray, bitsPerPoint, seed + 101, dbValues);
     setSweepPoints(pts);
     setSweepMeta({ modulation, isGray, bitsPerPoint });
     setInspectorTab('sweep');
+  };
+
+  const handleExportSweepCsv = () => {
+    if (activeSweepPoints.length === 0) return;
+    const header =
+      'Eb_N0_dB,Bits_Transmitted,Bit_Errors,Measured_BER,Theoretical_BER,Symbols_Transmitted,Symbol_Errors,Measured_SER,Theoretical_SER';
+    const lines = activeSweepPoints.map((pt) =>
+      [
+        pt.ebN0Db.toFixed(1),
+        pt.bitsTransmitted,
+        pt.bitErrors,
+        pt.measuredBer.toExponential(6),
+        pt.theoreticalBer.toExponential(6),
+        pt.symbolsTransmitted,
+        pt.symbolErrors,
+        pt.measuredSer.toExponential(6),
+        pt.theoreticalSer.toExponential(6),
+      ].join(',')
+    );
+    const blob = new Blob([[header, ...lines].join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `modlab_${modulation.toLowerCase()}_${isGray ? 'gray' : 'binary'}_sweep.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const handleReset = () => {
@@ -141,20 +172,20 @@ export default function App() {
     ? activeSpec.grayAvgBitDiff
     : activeSpec.binaryAvgBitDiff;
 
-  const navItems: { id: ActiveTab; label: string; isAction?: boolean }[] = [
+  const navItems: { id: ActiveTab; label: string }[] = [
+    { id: 'about', label: 'About' },
     { id: 'simulator', label: 'Simulator' },
     { id: 'comparisons', label: 'Comparisons' },
     { id: 'cost', label: 'Energy & Cost' },
     { id: 'validation', label: 'Validation' },
-    { id: 'challenge', label: 'Choose Modulation', isAction: true },
-    { id: 'about', label: 'About' },
+    { id: 'challenge', label: 'Choose Modulation' },
   ];
 
   return (
     <div className="min-h-screen bg-white text-[#0A0A0A] flex flex-col">
-      {/* Left-aligned navigation bar with white ground, blue rule, and rounded red Challenge nav button */}
+      {/* Header with brand wordmark left and unified navigation rightmost */}
       <header className="sticky top-0 z-30 border-b-2 border-[#1D4ED8] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-start gap-8 px-4 sm:px-6">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6">
           {/* Brand Wordmark */}
           <button
             type="button"
@@ -165,30 +196,13 @@ export default function App() {
             <span className="text-[#0A0A0A]">Lab</span>
           </button>
 
-          {/* Left-aligned Primary Navigation */}
+          {/* Rightmost Primary Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-5 text-sm font-medium"
+            className="hidden md:flex items-center gap-6 text-sm font-medium"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
-              if (item.isAction) {
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setActiveTab(item.id)}
-                    className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#B91C1C] text-white ring-2 ring-red-200'
-                        : 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
-                    }`}
-                  >
-                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </button>
-                );
-              }
               return (
                 <button
                   key={item.id}
@@ -210,26 +224,13 @@ export default function App() {
           </nav>
         </div>
 
-        {/* Mobile left-aligned sub-nav strip */}
+        {/* Mobile sub-nav strip */}
         <nav
           aria-label="Mobile navigation"
           className="flex md:hidden items-center overflow-x-auto border-t border-slate-200 bg-[#F6F8FA] px-2 gap-1 py-1"
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
-            if (item.isAction) {
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Compass className="h-3 w-3" aria-hidden="true" />
-                  <span>Choose Link</span>
-                </button>
-              );
-            }
             return (
               <button
                 key={item.id}
@@ -268,7 +269,7 @@ export default function App() {
                           active
                             ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                             : 'bg-white text-[#0A0A0A] border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
-                        } ${mod === '16-APSK' ? 'col-span-2' : ''}`}
+                        } ${mod === '64-QAM' ? 'col-span-2' : ''}`}
                       >
                         {MODULATIONS[mod].shortLabel}
                       </button>
@@ -336,7 +337,7 @@ export default function App() {
                   id="ctrl-ebn0"
                   type="range"
                   min={-2}
-                  max={18}
+                  max={24}
                   step={0.5}
                   value={ebN0Db}
                   onChange={(e) => setEbN0Db(Number(e.target.value))}
@@ -489,10 +490,23 @@ export default function App() {
                     {isGray ? 'Gray mapping' : 'Binary (non-Gray) mapping'} · Seed {seed}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('comparisons')}
+                    onClick={() => {
+                      setComparisonMode('head-to-head');
+                      setActiveTab('comparisons');
+                    }}
+                    className="px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    16-QAM vs 64-QAM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setComparisonMode('same-ebn0');
+                      setActiveTab('comparisons');
+                    }}
                     className="px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] bg-white border border-[#1D4ED8] hover:bg-blue-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Fair Comparisons
@@ -830,7 +844,7 @@ export default function App() {
                       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 py-3">
                         <p className="text-xs text-[#334155]">
                           No live Monte Carlo sweep run for {activeSpec.shortLabel} ({isGray ? 'Gray' : 'Binary'}) yet.
-                          Click <strong>Run Live Eb/N0 Sweep</strong> to generate real error counts across −2 to 16 dB.
+                          Click <strong>Run Live Eb/N0 Sweep</strong> to generate real error counts across −2 to 22 dB.
                         </p>
                         <button
                           type="button"
@@ -841,8 +855,23 @@ export default function App() {
                         </button>
                       </div>
                     ) : (
-                      <div className="overflow-x-auto">
-                        <table className="w-full border-collapse text-left text-xs">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                          <span className="text-[#475569]">
+                            {sweepMeta?.bitsPerPoint.toLocaleString()} bits/point ·{' '}
+                            {activeSpec.shortLabel} ({isGray ? 'Gray' : 'Binary'})
+                          </span>
+                          <button
+                            type="button"
+                            onClick={handleExportSweepCsv}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#1D4ED8] bg-white border border-[#1D4ED8] hover:bg-blue-50 transition-colors cursor-pointer"
+                          >
+                            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                            Export CSV
+                          </button>
+                        </div>
+                        <div className="overflow-x-auto">
+                          <table className="w-full border-collapse text-left text-xs">
                           <thead>
                             <tr className="border-b-2 border-[#0A0A0A] text-[#0A0A0A]">
                               <th className="py-2 pr-3 font-semibold">Eb/N0 (dB)</th>
@@ -884,6 +913,7 @@ export default function App() {
                             ))}
                           </tbody>
                         </table>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -899,6 +929,8 @@ export default function App() {
             bitRateMbps={bitRateMbps}
             rollOffAlpha={rollOffAlpha}
             isGray={isGray}
+            initialMode={comparisonMode}
+            onModeChange={setComparisonMode}
             onSelectModulation={(mod) => {
               setModulation(mod);
               setActiveTab('simulator');
@@ -919,7 +951,7 @@ export default function App() {
             result={result}
             onRerunChecks={handleNewSeed}
             onRunHighSample={() => {
-              setBitCount(100000);
+              setBitCount(500000);
               handleNewSeed();
             }}
           />
@@ -950,7 +982,7 @@ export default function App() {
             onClick={() => setActiveTab('about')}
             className="hover:text-[#1D4ED8] transition-colors cursor-pointer"
           >
-            About &amp; Equations · BPSK · QPSK · 8-PSK · 16-QAM · 16-APSK
+            About &amp; Equations · BPSK · QPSK · 8-PSK · 16-QAM · 64-QAM
           </button>
         </div>
       </footer>

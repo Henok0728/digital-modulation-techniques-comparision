@@ -1,4 +1,4 @@
-export type ModulationId = 'BPSK' | 'QPSK' | '8-PSK' | '16-QAM' | '16-APSK';
+export type ModulationId = 'BPSK' | 'QPSK' | '8-PSK' | '16-QAM' | '64-QAM';
 
 export interface ConstellationPoint {
   index: number;
@@ -8,7 +8,6 @@ export interface ConstellationPoint {
   q: number;
   amplitude: number;
   phaseDeg: number;
-  ring?: number; // used for 16-APSK
 }
 
 export interface HardwareProfile {
@@ -65,8 +64,7 @@ function buildPoint(
   bitInt: number,
   k: number,
   i: number,
-  q: number,
-  ring?: number
+  q: number
 ): ConstellationPoint {
   const bits = toBits(bitInt, k);
   const amplitude = Math.hypot(i, q);
@@ -81,7 +79,6 @@ function buildPoint(
     q,
     amplitude,
     phaseDeg,
-    ring,
   };
 }
 
@@ -120,22 +117,15 @@ function computeNearestNeighborAvgBitDiff(points: ConstellationPoint[]): number 
 }
 
 function createBpsk(): ModulationSpec {
-  const gray = [
-    buildPoint(0, 0, 1, -1, 0),
-    buildPoint(1, 1, 1, 1, 0),
-  ];
-  // Binary and Gray are identical for M=2
-  const binary = [
-    buildPoint(0, 0, 1, -1, 0),
-    buildPoint(1, 1, 1, 1, 0),
-  ];
+  const gray = [buildPoint(0, 0, 1, -1, 0), buildPoint(1, 1, 1, 1, 0)];
+  const binary = [buildPoint(0, 0, 1, -1, 0), buildPoint(1, 1, 1, 1, 0)];
   return {
     id: 'BPSK',
     name: 'BPSK',
     shortLabel: 'BPSK',
     M: 2,
     k: 1,
-    color: '#1D4ED8',
+    color: '#64748B',
     description: 'Binary Phase-Shift Keying — two antipodal states on the in-phase axis.',
     mappingNote: 'For M = 2, Gray and natural binary mapping are identical (1 bit per symbol).',
     dMin: computeDMin(gray),
@@ -159,10 +149,10 @@ function createBpsk(): ModulationSpec {
 function createQpsk(): ModulationSpec {
   const c = 1 / Math.SQRT2;
   const coords: [number, number][] = [
-    [c, c],    // 45°
-    [-c, c],   // 135°
-    [-c, -c],  // 225°
-    [c, -c],   // 315°
+    [c, c],
+    [-c, c],
+    [-c, -c],
+    [c, -c],
   ];
   const gray = coords.map(([i, q], idx) => buildPoint(idx, toGray(idx), 2, i, q));
   const binary = coords.map(([i, q], idx) => buildPoint(idx, idx, 2, i, q));
@@ -208,7 +198,7 @@ function create8Psk(): ModulationSpec {
     shortLabel: '8-PSK',
     M: 8,
     k: 3,
-    color: '#DC2626',
+    color: '#0284C7',
     description: '8-Phase-Shift Keying — constant-envelope unit circle with 45° phase spacing.',
     mappingNote: 'Gray code limits most adjacent phase errors to a single flipped bit.',
     dMin: computeDMin(gray),
@@ -255,7 +245,9 @@ function create16Qam(): ModulationSpec {
     shortLabel: '16-QAM',
     M: 16,
     k: 4,
-    color: '#0369A1',
+    color: '#1D4ED8',
+    isGroupSpecific: true,
+    groupNote: 'High-order comparison pair (16-QAM vs 64-QAM)',
     description: '16-Quadrature Amplitude Modulation — 4×4 square lattice normalized to Es = 1.',
     mappingNote: 'Independent 2-bit Gray labels on I and Q guarantee 1-bit difference for all nearest neighbors.',
     dMin: computeDMin(gray),
@@ -268,7 +260,7 @@ function create16Qam(): ModulationSpec {
       syncCostIndex: 2.8,
       dspCostIndex: 2.6,
       complexityLabel: 'High',
-      channelFit: 'Bandwidth-constrained Wi-Fi, LTE/5G, short-range links',
+      channelFit: 'Congested Wi-Fi, LTE/5G, moderate-SNR broadband links',
     },
     points: { gray, binary },
     grayAvgBitDiff: computeNearestNeighborAvgBitDiff(gray),
@@ -276,79 +268,52 @@ function create16Qam(): ModulationSpec {
   };
 }
 
-function create16Apsk(): ModulationSpec {
-  // Group-specific extension: DVB-S2 style 4+12 ring 16-APSK with radius ratio gamma = 2.6
-  const gamma = 2.6;
-  const r1 = 2 / Math.sqrt(1 + 3 * gamma * gamma);
-  const r2 = gamma * r1;
-
-  // Inner ring: 4 points at 45°, 135°, 225°, 315°
-  // DVB-S2 inspired quasi-Gray mapping: inner ring carries prefix 11 (1100, 1101, 1111, 1110)
-  // outer ring places each quadrant's closest angle matching the inner ring's 2 LSBs.
-  const innerGrayBits = [0b1100, 0b1101, 0b1111, 0b1110];
-  const outerGrayBits = [
-    0b0100, // 15°  (Q1)
-    0b0000, // 45°  (aligned with inner 1100)
-    0b1000, // 75°  (Q1)
-    0b1001, // 105° (Q2)
-    0b0001, // 135° (aligned with inner 1101)
-    0b0101, // 165° (Q2)
-    0b0111, // 195° (Q3)
-    0b0011, // 225° (aligned with inner 1111)
-    0b1011, // 255° (Q3)
-    0b1010, // 285° (Q4)
-    0b0010, // 315° (aligned with inner 1110)
-    0b0110, // 345° (Q4)
-  ];
-
+function create64Qam(): ModulationSpec {
+  // High-order square 8x8 QAM lattice normalized to Es = 1 (average energy of {-7,-5,-3,-1,1,3,5,7}^2 is 21 per axis -> 42 total)
+  const norm = 1 / Math.sqrt(42);
+  const levels = [-7, -5, -3, -1, 1, 3, 5, 7];
+  const grayAxisMap = [0, 1, 3, 2, 6, 7, 5, 4]; // 3-bit reflected Gray code
   const gray: ConstellationPoint[] = [];
   const binary: ConstellationPoint[] = [];
+
   let idx = 0;
-
-  for (let m = 0; m < 4; m++) {
-    const angle = Math.PI / 4 + (m * Math.PI) / 2;
-    const i = r1 * Math.cos(angle);
-    const q = r1 * Math.sin(angle);
-    gray.push(buildPoint(idx, innerGrayBits[m], 4, i, q, 1));
-    binary.push(buildPoint(idx, m, 4, i, q, 1));
-    idx++;
+  for (let yi = 0; yi < 8; yi++) {
+    for (let xi = 0; xi < 8; xi++) {
+      const i = levels[xi] * norm;
+      const q = levels[yi] * norm;
+      const gBitInt = (grayAxisMap[xi] << 3) | grayAxisMap[yi];
+      const bBitInt = (xi << 3) | yi;
+      gray.push(buildPoint(idx, gBitInt, 6, i, q));
+      binary.push(buildPoint(idx, bBitInt, 6, i, q));
+      idx++;
+    }
   }
 
-  for (let m = 0; m < 12; m++) {
-    const angle = Math.PI / 12 + (m * Math.PI) / 6;
-    const i = r2 * Math.cos(angle);
-    const q = r2 * Math.sin(angle);
-    gray.push(buildPoint(idx, outerGrayBits[m], 4, i, q, 2));
-    binary.push(buildPoint(idx, 4 + m, 4, i, q, 2));
-    idx++;
-  }
-
-  const peakPower = r2 * r2;
-  const avgEnergy = computeAvgEnergy(gray);
-  const paprDb = 10 * Math.log10(peakPower / avgEnergy);
+  const peakPower = (49 + 49) / 42;
+  const paprDb = 10 * Math.log10(peakPower);
 
   return {
-    id: '16-APSK',
-    name: '16-APSK (4+12)',
-    shortLabel: '16-APSK',
-    M: 16,
-    k: 4,
-    color: '#991B1B',
+    id: '64-QAM',
+    name: '64-QAM',
+    shortLabel: '64-QAM',
+    M: 64,
+    k: 6,
+    color: '#DC2626',
     isGroupSpecific: true,
-    groupNote: 'Group-specific extension (DVB-S2 4+12 ring, γ = 2.6)',
-    description: 'Two-ring Amplitude-Phase-Shift Keying engineered for lower PAPR than 16-QAM on nonlinear amplifiers.',
-    mappingNote: 'Quasi-Gray ring labeling matches radial inner/outer angles (1-bit radial transitions).',
+    groupNote: 'Group-specific high-order modulation (16-QAM vs 64-QAM)',
+    description: '64-Quadrature Amplitude Modulation — dense 8×8 square lattice packing 6 bits per symbol.',
+    mappingNote: 'Independent 3-bit Gray labels on I and Q guarantee 1-bit transitions across every adjacent decision boundary.',
     dMin: computeDMin(gray),
-    avgEnergy,
+    avgEnergy: computeAvgEnergy(gray),
     hardware: {
       paprDb: Number(paprDb.toFixed(2)),
-      paBackoffDb: 2.4,
-      paCostIndex: 2.15,
-      adcCostIndex: 2.45,
-      syncCostIndex: 2.9,
-      dspCostIndex: 2.85,
-      complexityLabel: 'High (Nonlinear-Friendly)',
-      channelFit: 'Satellite transponders / RF links with strict PA efficiency',
+      paBackoffDb: 6.2,
+      paCostIndex: 4.1,
+      adcCostIndex: 3.9,
+      syncCostIndex: 4.2,
+      dspCostIndex: 3.7,
+      complexityLabel: 'Very High',
+      channelFit: 'High-SNR short-range Wi-Fi, 5G indoor, cable/fiber-wireless backhaul',
     },
     points: { gray, binary },
     grayAvgBitDiff: computeNearestNeighborAvgBitDiff(gray),
@@ -361,7 +326,7 @@ export const MODULATIONS: Record<ModulationId, ModulationSpec> = {
   QPSK: createQpsk(),
   '8-PSK': create8Psk(),
   '16-QAM': create16Qam(),
-  '16-APSK': create16Apsk(),
+  '64-QAM': create64Qam(),
 };
 
 export const MODULATION_ORDER: ModulationId[] = [
@@ -369,7 +334,7 @@ export const MODULATION_ORDER: ModulationId[] = [
   'QPSK',
   '8-PSK',
   '16-QAM',
-  '16-APSK',
+  '64-QAM',
 ];
 
 export function getPoints(id: ModulationId, isGray: boolean): ConstellationPoint[] {

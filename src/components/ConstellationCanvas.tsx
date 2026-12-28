@@ -85,72 +85,116 @@ export const ConstellationCanvas: React.FC<ConstellationCanvasProps> = ({
 
     // Optional Voronoi decision regions & boundaries
     if (showDecisionBoundaries) {
-      const gridRes = 180;
-      const offscreen = document.createElement('canvas');
-      offscreen.width = gridRes;
-      offscreen.height = gridRes;
-      const octx = offscreen.getContext('2d');
-      if (octx) {
-        const img = octx.createImageData(gridRes, gridRes);
-        const owner = new Int16Array(gridRes * gridRes);
+      if (modulation === '16-QAM' || modulation === '64-QAM') {
+        const L = modulation === '16-QAM' ? 4 : 8;
+        const norm = modulation === '16-QAM' ? Math.sqrt(10) : Math.sqrt(42);
+        const step = 2 / norm;
+        const edges: number[] = [-axisRange];
+        for (let idx = 1; idx < L; idx++) {
+          edges.push((-L + 2 * idx) / norm);
+        }
+        edges.push(axisRange);
 
-        for (let py = 0; py < gridRes; py++) {
-          const q = axisRange - (py / (gridRes - 1)) * (2 * axisRange);
-          for (let px = 0; px < gridRes; px++) {
-            const i = (px / (gridRes - 1)) * (2 * axisRange) - axisRange;
-            let bestIdx = 0;
-            if (modulation === 'BPSK') {
-              bestIdx = i >= 0 ? 1 : 0;
-            } else {
-              let bestD = Infinity;
-              for (let m = 0; m < idealPoints.length; m++) {
-                const di = i - idealPoints[m].i;
-                const dq = q - idealPoints[m].q;
-                const d = di * di + dq * dq;
-                if (d < bestD) {
-                  bestD = d;
-                  bestIdx = m;
+        // Subtle alternating checkerboard fill
+        ctx.fillStyle = 'rgba(239, 246, 255, 0.55)';
+        for (let r = 0; r < L; r++) {
+          for (let c = 0; c < L; c++) {
+            if ((r + c) % 2 !== 0) continue;
+            const x0 = toPxX(edges[c]);
+            const x1 = toPxX(edges[c + 1]);
+            const y0 = toPxY(edges[r + 1]);
+            const y1 = toPxY(edges[r]);
+            ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+          }
+        }
+
+        // Crisp exact boundary lines
+        ctx.save();
+        ctx.strokeStyle = 'rgba(29, 78, 216, 0.42)';
+        ctx.lineWidth = modulation === '64-QAM' ? 0.85 : 1.05;
+        for (let idx = 1; idx < L; idx++) {
+          const v = edges[idx];
+          const px = toPxX(v);
+          const py = toPxY(v);
+          ctx.beginPath();
+          ctx.moveTo(px, pad);
+          ctx.lineTo(px, size - pad);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(pad, py);
+          ctx.lineTo(size - pad, py);
+          ctx.stroke();
+        }
+        ctx.restore();
+        void step;
+      } else {
+        const gridRes = 180;
+        const offscreen = document.createElement('canvas');
+        offscreen.width = gridRes;
+        offscreen.height = gridRes;
+        const octx = offscreen.getContext('2d');
+        if (octx) {
+          const img = octx.createImageData(gridRes, gridRes);
+          const owner = new Int16Array(gridRes * gridRes);
+
+          for (let py = 0; py < gridRes; py++) {
+            const q = axisRange - (py / (gridRes - 1)) * (2 * axisRange);
+            for (let px = 0; px < gridRes; px++) {
+              const i = (px / (gridRes - 1)) * (2 * axisRange) - axisRange;
+              let bestIdx = 0;
+              if (modulation === 'BPSK') {
+                bestIdx = i >= 0 ? 1 : 0;
+              } else {
+                let bestD = Infinity;
+                for (let m = 0; m < idealPoints.length; m++) {
+                  const di = i - idealPoints[m].i;
+                  const dq = q - idealPoints[m].q;
+                  const d = di * di + dq * dq;
+                  if (d < bestD) {
+                    bestD = d;
+                    bestIdx = m;
+                  }
                 }
               }
+              owner[py * gridRes + px] = bestIdx;
             }
-            owner[py * gridRes + px] = bestIdx;
           }
-        }
 
-        for (let py = 0; py < gridRes; py++) {
-          for (let px = 0; px < gridRes; px++) {
-            const idx = py * gridRes + px;
-            const o = owner[idx];
-            const isEdge =
-              (px > 0 && owner[idx - 1] !== o) ||
-              (py > 0 && owner[idx - gridRes] !== o);
-            const pOffset = idx * 4;
-            if (isEdge) {
-              // Crisp faint blue boundary line
-              img.data[pOffset] = 29;
-              img.data[pOffset + 1] = 78;
-              img.data[pOffset + 2] = 216;
-              img.data[pOffset + 3] = 115;
-            } else if (o % 2 === 0) {
-              // Subtle alternating tint for visual legibility
-              img.data[pOffset] = 239;
-              img.data[pOffset + 1] = 246;
-              img.data[pOffset + 2] = 255;
-              img.data[pOffset + 3] = 135;
-            } else {
-              img.data[pOffset] = 255;
-              img.data[pOffset + 1] = 255;
-              img.data[pOffset + 2] = 255;
-              img.data[pOffset + 3] = 0;
+          for (let py = 0; py < gridRes; py++) {
+            for (let px = 0; px < gridRes; px++) {
+              const idx = py * gridRes + px;
+              const o = owner[idx];
+              const isEdge =
+                (px > 0 && owner[idx - 1] !== o) ||
+                (py > 0 && owner[idx - gridRes] !== o);
+              const pOffset = idx * 4;
+              if (isEdge) {
+                // Crisp faint blue boundary line
+                img.data[pOffset] = 29;
+                img.data[pOffset + 1] = 78;
+                img.data[pOffset + 2] = 216;
+                img.data[pOffset + 3] = 115;
+              } else if (o % 2 === 0) {
+                // Subtle alternating tint for visual legibility
+                img.data[pOffset] = 239;
+                img.data[pOffset + 1] = 246;
+                img.data[pOffset + 2] = 255;
+                img.data[pOffset + 3] = 135;
+              } else {
+                img.data[pOffset] = 255;
+                img.data[pOffset + 1] = 255;
+                img.data[pOffset + 2] = 255;
+                img.data[pOffset + 3] = 0;
+              }
             }
           }
+          octx.putImageData(img, 0, 0);
+          ctx.drawImage(offscreen, pad, pad, plotSpan, plotSpan);
         }
-        octx.putImageData(img, 0, 0);
-        ctx.drawImage(offscreen, pad, pad, plotSpan, plotSpan);
       }
     }
 
-    // Subtle unit circle / ring reference for PSK and APSK
+    // Subtle unit circle reference for PSK
     if (modulation === 'BPSK' || modulation === 'QPSK' || modulation === '8-PSK') {
       ctx.save();
       ctx.strokeStyle = 'rgba(29, 78, 216, 0.22)';
@@ -160,21 +204,6 @@ export const ConstellationCanvas: React.FC<ConstellationCanvasProps> = ({
       ctx.beginPath();
       ctx.arc(toPxX(0), toPxY(0), rPx, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
-    } else if (modulation === '16-APSK') {
-      const radii = Array.from(
-        new Set(idealPoints.map((p) => Number(p.amplitude.toFixed(4))))
-      );
-      ctx.save();
-      ctx.strokeStyle = 'rgba(29, 78, 216, 0.24)';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4, 4]);
-      for (const r of radii) {
-        const rPx = (r / (2 * axisRange)) * plotSpan;
-        ctx.beginPath();
-        ctx.arc(toPxX(0), toPxY(0), rPx, 0, Math.PI * 2);
-        ctx.stroke();
-      }
       ctx.restore();
     }
 
@@ -227,7 +256,7 @@ export const ConstellationCanvas: React.FC<ConstellationCanvasProps> = ({
       if (Math.abs(t) > axisRange || t === 0) continue;
       ctx.fillText(t.toFixed(1), pad - 7, toPxY(t));
     }
-    ctx.font = '600 11px "Public Sans", sans-serif';
+    ctx.font = '600 11px "Inter", sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('In-Phase (I)', size / 2, size - 15);
 
@@ -301,32 +330,39 @@ export const ConstellationCanvas: React.FC<ConstellationCanvasProps> = ({
     ctx.restore();
 
     // Clean ideal constellation points (always sharp on top)
+    const isDense = modulation === '64-QAM';
+    const haloR = isDense ? 4.4 : 6.2;
+    const dotR = isDense ? 3.2 : 4.6;
     idealPoints.forEach((pt) => {
       const x = toPxX(pt.i);
       const y = toPxY(pt.q);
 
       ctx.fillStyle = '#FFFFFF';
       ctx.beginPath();
-      ctx.arc(x, y, 6.2, 0, Math.PI * 2);
+      ctx.arc(x, y, haloR, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#1D4ED8';
       ctx.beginPath();
-      ctx.arc(x, y, 4.6, 0, Math.PI * 2);
+      ctx.arc(x, y, dotR, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = isDense ? 1.0 : 1.4;
       ctx.beginPath();
-      ctx.arc(x, y, 4.6, 0, Math.PI * 2);
+      ctx.arc(x, y, dotR, 0, Math.PI * 2);
       ctx.stroke();
 
       if (showBitLabels) {
-        const offsetY = pt.q >= 0 ? -15 : 16;
-        ctx.font = '600 10px "IBM Plex Mono", monospace';
-        const w = ctx.measureText(pt.bits).width + 6;
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-        ctx.fillRect(x - w / 2, y + offsetY - 7, w, 13);
+        const offsetY = isDense ? -10 : pt.q >= 0 ? -15 : 16;
+        ctx.font = isDense
+          ? '600 7.5px "IBM Plex Mono", monospace'
+          : '600 10px "IBM Plex Mono", monospace';
+        const padW = isDense ? 3 : 6;
+        const boxH = isDense ? 10 : 13;
+        const w = ctx.measureText(pt.bits).width + padW;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.fillRect(x - w / 2, y + offsetY - boxH / 2, w, boxH);
         ctx.fillStyle = '#0A0A0A';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';

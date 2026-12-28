@@ -82,8 +82,12 @@ export interface SweepPoint {
   symbolsTransmitted: number;
 }
 
+const SQRT10 = Math.sqrt(10);
+const SQRT42 = Math.sqrt(42);
+
 /**
- * Minimum-distance (Maximum Likelihood in AWGN) symbol detection.
+ * Exact Maximum Likelihood (minimum Euclidean distance) symbol detection in AWGN.
+ * Uses fast separable I/Q slicing for square 16-QAM and 64-QAM (mathematically identical to brute force).
  */
 function detectNearestSymbol(
   rxI: number,
@@ -92,8 +96,27 @@ function detectNearestSymbol(
   modulation: ModulationId
 ): { index: number; distance: number } {
   if (modulation === 'BPSK') {
-    // Exact ML rule for BPSK on real axis
     const idx = rxI >= 0 ? 1 : 0;
+    return {
+      index: idx,
+      distance: Math.hypot(rxI - points[idx].i, rxQ - points[idx].q),
+    };
+  }
+
+  if (modulation === '16-QAM') {
+    const xi = Math.max(0, Math.min(3, Math.floor((rxI * SQRT10 + 4) / 2)));
+    const yi = Math.max(0, Math.min(3, Math.floor((rxQ * SQRT10 + 4) / 2)));
+    const idx = yi * 4 + xi;
+    return {
+      index: idx,
+      distance: Math.hypot(rxI - points[idx].i, rxQ - points[idx].q),
+    };
+  }
+
+  if (modulation === '64-QAM') {
+    const xi = Math.max(0, Math.min(7, Math.floor((rxI * SQRT42 + 8) / 2)));
+    const yi = Math.max(0, Math.min(7, Math.floor((rxQ * SQRT42 + 8) / 2)));
+    const idx = yi * 8 + xi;
     return {
       index: idx,
       distance: Math.hypot(rxI - points[idx].i, rxQ - points[idx].q),
@@ -115,12 +138,7 @@ function detectNearestSymbol(
 }
 
 /**
- * Real Monte Carlo baseband simulation:
- * 1) Generates random bits (via seeded PRNG)
- * 2) Maps bits to normalized complex symbols (Es = 1) using Gray or Binary table
- * 3) Adds complex AWGN scaled precisely from Eb/N0 and k = log2(M)
- * 4) Performs ML minimum-distance detection
- * 5) Counts bit & symbol errors and tracks empirical signal/noise moments
+ * Real Monte Carlo baseband simulation.
  */
 export function runSimulation(config: SimulationConfig): SimulationResult {
   const spec = MODULATIONS[config.modulation];
@@ -128,17 +146,16 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
   const k = spec.k;
   const M = spec.M;
 
-  // Ensure exact integer number of symbols matching requested bit count
   const symbolsTransmitted = Math.max(1, Math.round(config.bitCount / k));
   const bitsTransmitted = symbolsTransmitted * k;
 
   const ebN0Lin = dbToLinear(config.ebN0Db);
   const esN0Lin = k * ebN0Lin;
   const esN0Db = config.ebN0Db + 10 * Math.log10(k);
-  const n0 = 1 / esN0Lin; // since Es = 1
+  const n0 = 1 / esN0Lin;
   const noiseSigma = Math.sqrt(n0 / 2);
 
-  // Precompute bit-difference lookup table (M x M) for ultra-fast counting
+  // Precompute bit-difference lookup table (M x M)
   const bitDiffLut = new Uint8Array(M * M);
   for (let a = 0; a < M; a++) {
     for (let b = 0; b < M; b++) {
@@ -167,11 +184,9 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
   let sumNQ2 = 0;
 
   for (let n = 0; n < symbolsTransmitted; n++) {
-    // Generate random k bits -> integer 0..M-1 (maps uniformly to constellation index)
     const txIdx = Math.floor(rng() * M);
     const txPt = points[txIdx];
 
-    // Generate Gaussian pair (nI, nQ) ~ N(0, sigma^2)
     const [g1, g2] = gaussianPair(rng);
     const noiseI = g1 * noiseSigma;
     const noiseQ = g2 * noiseSigma;
@@ -196,7 +211,10 @@ export function runSimulation(config: SimulationConfig): SimulationResult {
     if (isSymErr) symbolErrors++;
     bitErrors += bErr;
 
-    if (plottedSamples.length < maxPlot && (n % plotStep === 0 || (isSymErr && plottedSamples.length < maxPlot))) {
+    if (
+      plottedSamples.length < maxPlot &&
+      (n % plotStep === 0 || (isSymErr && plottedSamples.length < maxPlot))
+    ) {
       plottedSamples.push({
         txIdx,
         rxIdx,
@@ -265,7 +283,7 @@ export function runEbN0Sweep(
   isGray: boolean,
   bitsPerPoint: number,
   seedBase: number,
-  dbValues: number[] = [-2, 0, 2, 4, 6, 8, 10, 12, 14, 16]
+  dbValues: number[] = [-2, 0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
 ): SweepPoint[] {
   return dbValues.map((ebN0Db, idx) => {
     const res = runSimulation({

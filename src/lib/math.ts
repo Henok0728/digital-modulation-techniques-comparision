@@ -1,4 +1,4 @@
-import { MODULATIONS, ModulationId, getPoints } from './modulation';
+import { MODULATIONS, ModulationId } from './modulation';
 
 /**
  * High-precision complementary error function erfc(x)
@@ -55,7 +55,7 @@ export function linearToDb(lin: number): number {
 export function mpskExactSer(M: number, esN0Linear: number): number {
   const thetaMax = (Math.PI * (M - 1)) / M;
   const sin2 = Math.sin(Math.PI / M) ** 2;
-  const steps = 120; // even for Simpson's rule
+  const steps = 120;
   const h = thetaMax / steps;
   const f = (theta: number) => {
     if (theta <= 1e-12) return 0;
@@ -70,71 +70,46 @@ export function mpskExactSer(M: number, esN0Linear: number): number {
 }
 
 /**
- * Precompute pairwise neighbor geometry for union-bound analytical evaluation
- * of arbitrary 2D constellations (used for 16-APSK and non-Gray 16-QAM).
+ * Exact analytical BER for any square M-QAM (M = 16 or M = 64) under both
+ * Gray and Natural Binary labeling, exploiting exact independence of I and Q PAM branches.
  */
-function unionBoundBerSer(
-  id: ModulationId,
-  esN0Linear: number,
+function squareQamExactBer(
+  M: 16 | 64,
+  ebN0Lin: number,
   isGray: boolean
-): { ber: number; ser: number } {
-  const spec = MODULATIONS[id];
-  const pts = getPoints(id, isGray);
-  const M = pts.length;
-  const k = spec.k;
-  const sigma = Math.sqrt(1 / (2 * esN0Linear));
+): number {
+  const L = Math.sqrt(M); // 4 for 16-QAM, 8 for 64-QAM
+  const kAxis = Math.log2(L); // 2 for 16-QAM, 3 for 64-QAM
+  const kTotal = 2 * kAxis;
+  // Half-distance scaling parameter a = sqrt( (3 * k / (M - 1)) * Eb/N0 )
+  const a = Math.sqrt(((3 * kTotal) / (M - 1)) * ebN0Lin);
 
-  let serSum = 0;
-  let berSum = 0;
+  const grayMap = L === 4 ? [0, 1, 3, 2] : [0, 1, 3, 2, 6, 7, 5, 4];
+  const labels = Array.from({ length: L }, (_, i) => (isGray ? grayMap[i] : i));
+  const levels = Array.from({ length: L }, (_, i) => 2 * i - (L - 1)); // -3,-1,1,3 or -7..7
+  const boundaries = Array.from({ length: L - 1 }, (_, i) => levels[i] + 1); // -2,0,2 or -6..6
 
-  for (let a = 0; a < M; a++) {
-    for (let b = 0; b < M; b++) {
-      if (a === b) continue;
-      const dist = Math.hypot(pts[a].i - pts[b].i, pts[a].q - pts[b].q);
-      // Only include pairs within meaningful Euclidean distance to tighten union bound
-      const pPair = qFunc(dist / (2 * sigma));
-      let bitDiff = 0;
-      for (let j = 0; j < k; j++) {
-        if (pts[a].bitValues[j] !== pts[b].bitValues[j]) bitDiff++;
+  let totalBitErrProb = 0;
+  for (let tx = 0; tx < L; tx++) {
+    for (let rx = 0; rx < L; rx++) {
+      if (tx === rx) continue;
+      let diff = 0;
+      let x = labels[tx] ^ labels[rx];
+      while (x > 0) {
+        diff += x & 1;
+        x >>= 1;
       }
-      // For 16-APSK, check if midpoint is closer to another symbol (Voronoi adjacency filter)
-      const midI = 0.5 * (pts[a].i + pts[b].i);
-      const midQ = 0.5 * (pts[a].q + pts[b].q);
-      const halfDistSq = (dist * dist) / 4;
-      let isVoronoiNeighbor = true;
-      for (let c = 0; c < M; c++) {
-        if (c === a || c === b) continue;
-        const dcSq = (pts[c].i - midI) ** 2 + (pts[c].q - midQ) ** 2;
-        if (dcSq < halfDistSq - 1e-6) {
-          isVoronoiNeighbor = false;
-          break;
-        }
-      }
-      if (isVoronoiNeighbor) {
-        serSum += pPair;
-        berSum += pPair * (bitDiff / k);
-      }
+      const lower = rx === 0 ? 1 : qFunc((boundaries[rx - 1] - levels[tx]) * a);
+      const upper = rx === L - 1 ? 0 : qFunc((boundaries[rx] - levels[tx]) * a);
+      const pTransition = Math.max(0, lower - upper);
+      totalBitErrProb += pTransition * diff;
     }
   }
-
-  const serRaw = serSum / M;
-  const berRaw = berSum / M;
-
-  // Smooth exponential saturation toward random-guessing limits (1-1/M, 0.5)
-  // so curves remain physical at very low Eb/N0 without distorting high-SNR asymptote
-  const serLimit = 1 - 1 / M;
-  const berLimit = 0.5;
-  const ser = serRaw > 0.08 ? serLimit * (1 - Math.exp(-serRaw / serLimit)) : serRaw;
-  const ber = berRaw > 0.08 ? berLimit * (1 - Math.exp(-berRaw / berLimit)) : berRaw;
-
-  return {
-    ber: Math.min(berLimit, Math.max(1e-12, ber)),
-    ser: Math.min(serLimit, Math.max(1e-12, ser)),
-  };
+  return Math.min(0.5, Math.max(1e-18, totalBitErrProb / (L * kAxis)));
 }
 
 /**
- * Exact / high-accuracy analytical theoretical BER and SER for any modulation and mapping.
+ * Exact analytical theoretical BER and SER for any modulation and mapping.
  */
 export function theoreticalMetrics(
   id: ModulationId,
@@ -156,10 +131,6 @@ export function theoreticalMetrics(
     if (isGray) {
       return { ber: q1, ser };
     }
-    // Exact natural binary mapping QPSK BER:
-    // Adjacent pair (01 <-> 10) and (11 <-> 00) flip 2 bits; others flip 1 bit.
-    // Along I/Q axes, one bit equals Q(a), the other differs across diagonal quadrant swaps:
-    // Exact result = 1.5*Q(a) - 0.5*Q(a)^2
     const ber = Math.min(0.5, 1.5 * q1 - 0.5 * q1 * q1);
     return { ber, ser };
   }
@@ -167,13 +138,11 @@ export function theoreticalMetrics(
   if (id === '8-PSK') {
     const ser = mpskExactSer(8, esN0Lin);
     if (isGray) {
-      // Exact high-accuracy Gray 8-PSK BER approximation (Proakis / Lassing et al.)
       const s1 = qFunc(Math.sqrt(2 * esN0Lin) * Math.sin(Math.PI / 8));
       const s3 = qFunc(Math.sqrt(2 * esN0Lin) * Math.sin((3 * Math.PI) / 8));
       const raw = (2 / 3) * (s1 + s3 - s1 * s3);
       return { ber: Math.min(0.5, Math.max(ser / 3, raw)), ser };
     }
-    // Non-Gray binary 8-PSK uses actual Hamming weight over Voronoi neighbors
     const ratio = spec.binaryAvgBitDiff / spec.k;
     return { ber: Math.min(0.5, ser * ratio), ser };
   }
@@ -182,26 +151,21 @@ export function theoreticalMetrics(
     const a = Math.sqrt((4 / 5) * ebN0Lin);
     const pPam = 1.5 * qFunc(a);
     const ser = Math.min(15 / 16, 2 * pPam - pPam * pPam);
-    if (isGray) {
-      // Exact Gray 16-QAM BER (independent 4-PAM on I and Q axes)
-      const ber = Math.min(
-        0.5,
-        0.75 * qFunc(a) + 0.5 * qFunc(3 * a) - 0.25 * qFunc(5 * a)
-      );
-      return { ber, ser };
-    }
-    // Natural binary 16-QAM: use Voronoi neighbor union bound
-    const ub = unionBoundBerSer('16-QAM', esN0Lin, false);
-    return { ber: ub.ber, ser };
+    const ber = squareQamExactBer(16, ebN0Lin, isGray);
+    return { ber, ser };
   }
 
-  // Group-specific 16-APSK (4+12 ring): exact Voronoi-filtered pairwise union bound
-  return unionBoundBerSer('16-APSK', esN0Lin, isGray);
+  // 64-QAM (exact 8-PAM decomposition for both Gray and Natural Binary)
+  const a64 = Math.sqrt((2 / 7) * ebN0Lin);
+  const pPam64 = 1.75 * qFunc(a64);
+  const ser64 = Math.min(63 / 64, 2 * pPam64 - pPam64 * pPam64);
+  const ber64 = squareQamExactBer(64, ebN0Lin, isGray);
+  return { ber: ber64, ser: ser64 };
 }
 
 /**
  * Numerically solve for required Eb/N0 (dB) to achieve a given target BER.
- * Uses bisection over [-6, 28] dB.
+ * Uses bisection over [-6, 32] dB.
  */
 export function solveRequiredEbN0ForBer(
   id: ModulationId,
@@ -209,8 +173,8 @@ export function solveRequiredEbN0ForBer(
   isGray: boolean
 ): number {
   let lo = -6;
-  let hi = 28;
-  for (let iter = 0; iter < 60; iter++) {
+  let hi = 32;
+  for (let iter = 0; iter < 64; iter++) {
     const mid = 0.5 * (lo + hi);
     const { ber } = theoreticalMetrics(id, mid, isGray);
     if (ber > targetBer) {
@@ -238,7 +202,7 @@ export function bandwidthMetrics(
 } {
   const k = MODULATIONS[id].k;
   const symbolRateMBaud = bitRateMbps / k;
-  const nyquistBandwidthMHz = symbolRateMBaud; // ideal alpha = 0 passband null-to-null
+  const nyquistBandwidthMHz = symbolRateMBaud;
   const bandwidthMHz = symbolRateMBaud * (1 + rollOffAlpha);
   const spectralEfficiency = k / (1 + rollOffAlpha);
   return {

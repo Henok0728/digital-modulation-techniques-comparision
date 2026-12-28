@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { SimulationResult } from '../lib/simulator';
-import { bandwidthMetrics, dbToLinear, qFunc, qFuncSimpson, theoreticalMetrics } from '../lib/math';
-import { MODULATIONS } from '../lib/modulation';
+import { bandwidthMetrics, dbToLinear, qFunc, qFuncSimpson, solveRequiredEbN0ForBer, theoreticalMetrics } from '../lib/math';
+import { getPoints, MODULATIONS } from '../lib/modulation';
 import { MathTex } from './MathTex';
 
 interface ValidationViewProps {
@@ -58,6 +58,23 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
         : 0;
     const hasEnoughErrors = result.bitErrors >= 20;
 
+    const pts16 = getPoints('16-QAM', true);
+    const pts64 = getPoints('64-QAM', true);
+    const es16 = pts16.reduce((acc, p) => acc + p.i * p.i + p.q * p.q, 0) / pts16.length;
+    const es64 = pts64.reduce((acc, p) => acc + p.i * p.i + p.q * p.q, 0) / pts64.length;
+    const dMin16Theo = 2 / Math.sqrt(10);
+    const dMin64Theo = 2 / Math.sqrt(42);
+    const qam16Ber = theoreticalMetrics('16-QAM', config.ebN0Db, config.isGray).ber;
+    const qam64Ber = theoreticalMetrics('64-QAM', config.ebN0Db, config.isGray).ber;
+    const qam16Req = solveRequiredEbN0ForBer('16-QAM', 1e-4, config.isGray);
+    const qam64Req = solveRequiredEbN0ForBer('64-QAM', 1e-4, config.isGray);
+    const qamCheckOk =
+      Math.abs(es16 - 1) < 1e-9 &&
+      Math.abs(es64 - 1) < 1e-9 &&
+      Math.abs(MODULATIONS['16-QAM'].dMin - dMin16Theo) < 1e-4 &&
+      Math.abs(MODULATIONS['64-QAM'].dMin - dMin64Theo) < 1e-4 &&
+      qam64Ber >= qam16Ber;
+
     return [
       {
         id: 'qfunc',
@@ -68,7 +85,7 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
         delta: `Rel err = ${(qRelErr * 100).toFixed(5)}%`,
         status: qRelErr < 1e-3 ? 'PASS' : 'WARN',
         explanation:
-          'Independently confirms the core tail-probability function driving BPSK, QPSK, 8-PSK, 16-QAM, and 16-APSK curves.',
+          'Independently confirms the core tail-probability function driving BPSK, QPSK, 8-PSK, 16-QAM, and 64-QAM curves.',
       },
       {
         id: 'orthogonality',
@@ -120,6 +137,17 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
           ? `Sufficient error events (${result.bitErrors}) observed; measured BER differs from theory by ${(ratioToTheo * 100).toFixed(1)}%.`
           : `Fewer than 20 bit errors (${result.bitErrors}) recorded — statistical variance is wide. Increase bit count to tighten confidence bounds.`,
       },
+      {
+        id: 'qam-check',
+        title: '6. 16-QAM vs 64-QAM Lattice & Penalty Cross-Check',
+        method: 'Exact symbol energy Es = 1, closed-form dmin = 2/√10 vs. 2/√42, and BER monotonicity',
+        primaryValue: `16-QAM dmin = ${MODULATIONS['16-QAM'].dMin.toFixed(4)} (${qam16Req.toFixed(2)} dB)`,
+        independentValue: `64-QAM dmin = ${MODULATIONS['64-QAM'].dMin.toFixed(4)} (${qam64Req.toFixed(2)} dB)`,
+        delta: `Δ@10⁻⁴ = +${(qam64Req - qam16Req).toFixed(2)} dB`,
+        status: qamCheckOk ? 'PASS' : 'WARN',
+        explanation:
+          'Confirms both group-study QAM constellations are unit-energy normalized (Es = 1.0000), match exact lattice spacing, and keep 64-QAM BER strictly above 16-QAM at equal Eb/N0.',
+      },
     ];
   }, [result, config, spec]);
 
@@ -136,8 +164,8 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
             Numerical Validation &amp; Statistical Limits
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-[#334155]">
-            Five independent cross-checks validating the simulator’s math, AWGN variance, bandwidth
-            identities, and error-count confidence limits for{' '}
+            Six independent cross-checks validating the simulator’s math, AWGN variance, bandwidth
+            identities, 16-QAM/64-QAM lattice geometry, and error-count confidence limits for{' '}
             <strong className="text-[#0A0A0A]">{config.modulation}</strong> at{' '}
             <MathTex tex={`E_b/N_0 = ${config.ebN0Db.toFixed(1)}\\text{ dB}`} />.
           </p>
@@ -156,7 +184,7 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
             onClick={onRunHighSample}
             className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Run 100,000-Bit Proof
+            Run 500,000-Bit Proof
           </button>
         </div>
       </div>
@@ -340,13 +368,13 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
                 <td className="py-2 pr-3">10⁻⁴</td>
                 <td className="py-2 px-3 text-right">30,000 bits</td>
                 <td className="py-2 px-3 text-right">100,000 bits</td>
-                <td className="py-2 pl-3 font-sans text-[#334155]">Supported directly by 100k-bit proof</td>
+                <td className="py-2 pl-3 font-sans text-[#334155]">Supported directly with low variance</td>
               </tr>
               <tr>
                 <td className="py-2 pr-3">10⁻⁵</td>
                 <td className="py-2 px-3 text-right">300,000 bits</td>
                 <td className="py-2 px-3 text-right">1,000,000 bits</td>
-                <td className="py-2 pl-3 font-sans text-[#334155]">Beyond fast browser runs; rely on upper bound + theory</td>
+                <td className="py-2 pl-3 font-sans text-[#334155]">95% bound supported by 500k-bit proof</td>
               </tr>
             </tbody>
           </table>

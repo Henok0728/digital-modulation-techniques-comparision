@@ -37,7 +37,7 @@ export const BerCurveChart: React.FC<BerCurveChartProps> = ({
   sweepPoints = [],
   targetLine,
   minDb = -2,
-  maxDb = 18,
+  maxDb = 24,
   height = 360,
   zeroErrorUpperBound,
 }) => {
@@ -230,9 +230,7 @@ export const BerCurveChart: React.FC<BerCurveChartProps> = ({
             strokeWidth={c.isActive ? 2.5 : 1.5}
             strokeOpacity={c.isActive || !showAllModulations ? 1 : 0.7}
             strokeDasharray={
-              c.id === '16-APSK'
-                ? '6 3'
-                : c.id === 'QPSK' && showAllModulations && isGray
+              c.id === 'QPSK' && showAllModulations && isGray
                 ? '4 3'
                 : undefined
             }
@@ -414,9 +412,7 @@ export const BerCurveChart: React.FC<BerCurveChartProps> = ({
                 stroke={c.color}
                 strokeWidth={c.isActive ? 2.5 : 1.6}
                 strokeDasharray={
-                  c.id === '16-APSK'
-                    ? '5 2'
-                    : c.id === 'QPSK' && showAllModulations && isGray
+                  c.id === 'QPSK' && showAllModulations && isGray
                     ? '3 2'
                     : undefined
                 }

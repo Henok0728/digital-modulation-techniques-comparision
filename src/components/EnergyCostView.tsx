@@ -67,6 +67,11 @@ export const EnergyCostView: React.FC<EnergyCostViewProps> = ({
   const lowestCostRow = rows.reduce((best, r) => (r.totalCost < best.totalCost ? r : best), rows[0]);
   const highestEnergyRow = rows.reduce((b, r) => (r.relEnergy > b.relEnergy ? r : b), rows[0]);
   const narrowestRow = rows.reduce((b, r) => (r.bwMHz < b.bwMHz ? r : b), rows[0]);
+  const qam16Row = rows.find((r) => r.id === '16-QAM')!;
+  const qam64Row = rows.find((r) => r.id === '64-QAM')!;
+  const qamDeltaDb = qam64Row.reqEbN0Db - qam16Row.reqEbN0Db;
+  const qamEnergyMult = qam64Row.relEnergy / qam16Row.relEnergy;
+  const qamBwSavedPct = ((qam16Row.bwMHz - qam64Row.bwMHz) / qam16Row.bwMHz) * 100;
 
   return (
     <div className="space-y-8">
@@ -150,7 +155,7 @@ export const EnergyCostView: React.FC<EnergyCostViewProps> = ({
               <span className="text-sm font-medium text-[#475569]">MHz</span>
             </div>
             <div className="mt-1 text-xs text-[#334155]">
-              {narrowestRow.id} (75% smaller than BPSK)
+              {narrowestRow.id} (83% smaller than BPSK, 33% vs 16-QAM)
             </div>
           </div>
         </div>
@@ -289,8 +294,9 @@ export const EnergyCostView: React.FC<EnergyCostViewProps> = ({
               <li>
                 <strong className="text-[#0A0A0A]">Reasoned hardware terms:</strong>{' '}
                 <MathTex tex="H_m = C_{\mathrm{PA}} + C_{\mathrm{ADC}} + C_{\mathrm{sync}} + C_{\mathrm{DSP}}" />.
-                For example, 16-QAM demands higher input backoff (4.5 dB illustrative) than
-                constant-envelope BPSK/QPSK (0.5–1.0 dB) and 16-APSK (2.4 dB).
+                For example, 16-QAM demands higher input backoff (4.5 dB illustrative) and 64-QAM
+                demands even tighter linearity (6.2 dB backoff, 3.68 dB PAPR) compared to
+                constant-envelope BPSK/QPSK (0.5–1.0 dB).
               </li>
               <li>
                 <strong className="text-[#DC2626]">Important limitation:</strong> Real transceiver
@@ -298,6 +304,48 @@ export const EnergyCostView: React.FC<EnergyCostViewProps> = ({
                 model illustrates relative engineering trade-offs rather than vendor BOM pricing.
               </li>
             </ul>
+          </div>
+
+          <div className="border-2 border-[#1D4ED8]/25 bg-blue-50/40 p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-sm font-bold text-[#0A0A0A]">
+                Group Study Snapshot: <span className="text-[#1D4ED8]">16-QAM</span> vs.{' '}
+                <span className="text-[#DC2626]">64-QAM</span> at BER ={' '}
+                <MathTex tex={`10^{${Math.round(Math.log10(targetBer))}}`} />
+              </h2>
+              <span className="font-mono text-xs font-semibold text-[#1D4ED8]">
+                {qam64Row.totalCost < qam16Row.totalCost ? '64-QAM lower total index' : '16-QAM lower total index'}
+              </span>
+            </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
+              <div className="border border-slate-200 bg-white p-3">
+                <div className="text-[#475569]">Extra Power for 64-QAM</div>
+                <div className="mt-1 font-mono text-lg font-bold text-[#DC2626]">
+                  +{qamDeltaDb.toFixed(2)} dB
+                </div>
+                <div className="text-[11px] text-[#475569]">
+                  {qamEnergyMult.toFixed(2)}× energy per bit vs 16-QAM
+                </div>
+              </div>
+              <div className="border border-slate-200 bg-white p-3">
+                <div className="text-[#475569]">Spectrum Saved by 64-QAM</div>
+                <div className="mt-1 font-mono text-lg font-bold text-[#1D4ED8]">
+                  −{qamBwSavedPct.toFixed(1)}%
+                </div>
+                <div className="text-[11px] text-[#475569]">
+                  {qam16Row.bwMHz.toFixed(2)} → {qam64Row.bwMHz.toFixed(2)} MHz
+                </div>
+              </div>
+              <div className="border border-slate-200 bg-white p-3">
+                <div className="text-[#475569]">PA Linearity Jump (est.)</div>
+                <div className="mt-1 font-mono text-lg font-bold text-[#0A0A0A]">
+                  {qam16Row.paBackoffDb.toFixed(1)} → {qam64Row.paBackoffDb.toFixed(1)} dB
+                </div>
+                <div className="text-[11px] text-[#475569]">
+                  PAPR {qam16Row.paprDb.toFixed(2)} → {qam64Row.paprDb.toFixed(2)} dB
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

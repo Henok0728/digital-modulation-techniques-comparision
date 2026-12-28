@@ -80,17 +80,17 @@ const MODULATION_GUIDE: ModulationGuideItem[] = [
     accentColor: 'blue',
   },
   {
-    id: '16-APSK',
-    title: '16-APSK',
-    fullName: '16-Amplitude Phase-Shift Keying (4+12 Ring)',
-    bitsPerSymbol: '4 bits per signal',
-    imageSrc: '/src/assets/images/mod_16apsk_illustration_1798484111390.jpg',
-    imageAlt: 'Illustration showing two concentric rings and a satellite dish representing 16-APSK',
-    analogy: 'Like two neat circular running tracks around a stadium — an inner track and an outer track.',
+    id: '64-QAM',
+    title: '64-QAM',
+    fullName: '64-Quadrature Amplitude Modulation (8×8 Grid)',
+    bitsPerSymbol: '6 bits per signal',
+    imageSrc: '/src/assets/images/mod_64qam_illustration_1798486101406.jpg',
+    imageAlt: 'Illustration showing an 8 by 8 grid of blue dots and varying-amplitude waveform representing 64-QAM',
+    analogy: 'Like an 8×8 chessboard map — packing 64 precise street addresses into the same radio lane.',
     plainDescription:
-      'Also sends 4 bits per pulse like 16-QAM, but arranges the 16 points into two smooth concentric rings (4 inside, 12 outside in the live simulator) instead of sharp square corners. That smoother peak power makes it friendlier to space and satellite amplifiers.',
-    examples: 'High-throughput satellite transponders (DVB-S2) and power-limited RF links.',
-    tradeoff: 'Saves amplifier efficiency compared to 16-QAM with a small trade-off in noise sensitivity.',
+      'Works like 16-QAM but slices both wave height and angle much more finely into an 8×8 grid of 64 points. Every single pulse now carries 6 bits — 50% faster than 16-QAM in the same bandwidth — at the cost of tighter spacing between dots.',
+    examples: 'High-speed home Wi-Fi, indoor 5G hotspots, digital cable/TV, and short-range microwave backhaul.',
+    tradeoff: 'Cuts required bandwidth by 33% versus 16-QAM (83% versus BPSK), but demands a very clean signal and highly linear amplifiers.',
     accentColor: 'red',
   },
 ];
@@ -172,7 +172,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
               5 Schemes
             </div>
-            <div className="mt-1 text-xs text-[#334155]">BPSK, QPSK, 8-PSK, 16-QAM, 16-APSK</div>
+            <div className="mt-1 text-xs text-[#334155]">BPSK, QPSK, 8-PSK, 16-QAM, 64-QAM</div>
           </div>
           <div className="flex-1 flex flex-col justify-center p-5">
             <div className="flex items-baseline justify-between">
@@ -180,9 +180,9 @@ export const AboutView: React.FC<AboutViewProps> = ({
               <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
             </div>
             <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
-              1–4 <span className="text-sm font-medium text-[#475569]">bits</span>
+              1–6 <span className="text-sm font-medium text-[#475569]">bits</span>
             </div>
-            <div className="mt-1 text-xs text-[#334155]">From ultra-safe to high-speed packing</div>
+            <div className="mt-1 text-xs text-[#334155]">From ultra-safe to dense 16-QAM / 64-QAM</div>
           </div>
           <div className="flex-1 flex flex-col justify-center p-5">
             <div className="flex items-baseline justify-between">
@@ -202,7 +202,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
             <div className="text-xs font-semibold text-[#1D4ED8]">Step 01</div>
             <h2 className="mt-1 text-lg font-bold text-[#0A0A0A]">Group Bits Into Symbols</h2>
             <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
-              A stream of 1s and 0s is bundled into small groups (1, 2, 3, or 4 bits at a time) and
+              A stream of 1s and 0s is bundled into small groups (1, 2, 3, 4, or 6 bits at a time) and
               assigned a dot on a chart called a <strong>constellation</strong>.
             </p>
           </div>
@@ -307,7 +307,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
         </div>
         <p className="text-xs text-[#475569]">
           Note: The illustrations above are conceptual guides to make each idea easy to picture;
-          exact normalized symbol coordinates (including the 4+12 ring geometry of 16-APSK) appear
+          exact normalized symbol coordinates (including the 4×4 16-QAM and 8×8 64-QAM grids) appear
           inside the live Simulator constellation canvas.
         </p>
       </section>
@@ -376,6 +376,10 @@ export const AboutView: React.FC<AboutViewProps> = ({
             <MathTex
               display
               tex="P_{b,\mathrm{16\text{-}QAM(Gray)}} = \frac{3}{4}Q(a) + \frac{1}{2}Q(3a) - \frac{1}{4}Q(5a), \quad a = \sqrt{\frac{4}{5}\frac{E_b}{N_0}}"
+            />
+            <MathTex
+              display
+              tex="P_{s,\mathrm{64\text{-}QAM}} = 2p - p^2, \quad p = \frac{7}{4}Q\!\left(\sqrt{\frac{2}{7}\frac{E_b}{N_0}}\right)"
             />
             <MathTex
               display
@@ -502,8 +506,8 @@ export const AboutView: React.FC<AboutViewProps> = ({
                   </td>
                   <td className="py-2.5 pl-3 pr-5">
                     <MathTex tex="M" /> is the total number of dot patterns on the chart (2, 4, 8,
-                    or 16), and <MathTex tex="k = \log_2 M" /> is how many bits fit inside one pulse
-                    (1, 2, 3, or 4).
+                    16, or 64), and <MathTex tex="k = \log_2 M" /> is how many bits fit inside one
+                    pulse (1, 2, 3, 4, or 6).
                   </td>
                 </tr>
                 <tr>
