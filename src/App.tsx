@@ -882,6 +882,10 @@ export default function App() {
           <AboutView
             onOpenSimulator={() => setActiveTab('simulator')}
             onOpenChallenge={() => setActiveTab('challenge')}
+            onTryModulation={(mod) => {
+              setModulation(mod);
+              setActiveTab('simulator');
+            }}
           />
         )}
 

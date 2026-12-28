@@ -1,8 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "STIX Two Text", "Latin Modern Roman", Georgia, Cambria, serif;
-  --font-serif: "STIX Two Text", "Latin Modern Roman", Georgia, Cambria, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -25,9 +24,9 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Ensure KaTeX inherits crisp black/accent colors and clean spacing */
+/* KaTeX keeps its authentic LaTeX math serif font independent of Inter */
 .katex {
-  font-size: 1.02em;
+  font-size: 1.03em;
 }
 
 .katex-display {
