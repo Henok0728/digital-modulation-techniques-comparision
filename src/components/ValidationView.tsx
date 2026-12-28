@@ -33,29 +33,24 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
     const ebN0Lin = dbToLinear(config.ebN0Db);
     const xArg = Math.sqrt(2 * ebN0Lin);
 
-    // Check 1: Q-function approximation vs independent Simpson's rule integration
     const qAnalytical = qFunc(xArg);
     const qNum = qFuncSimpson(xArg, Math.max(12, xArg + 6), 400);
     const qRelErr = qNum > 1e-12 ? Math.abs(qAnalytical - qNum) / qNum : Math.abs(qAnalytical - qNum);
 
-    // Check 2: QPSK Gray vs BPSK exact theoretical equivalence
     const bpskBer = theoreticalMetrics('BPSK', config.ebN0Db, true).ber;
     const qpskGrayBer = theoreticalMetrics('QPSK', config.ebN0Db, true).ber;
     const equivDiff = Math.abs(bpskBer - qpskGrayBer);
 
-    // Check 3: Empirical symbol energy & noise variance moments vs theoretical
     const theoSigma2 = 1 / (2 * spec.k * ebN0Lin);
     const empSigma2Avg = 0.5 * (result.empiricalNoiseVarI + result.empiricalNoiseVarQ);
     const varRelErrPct = (Math.abs(empSigma2Avg - theoSigma2) / theoSigma2) * 100;
     const esErr = Math.abs(result.empiricalEs - 1.0);
 
-    // Check 4: Bandwidth & Spectral efficiency algebraic identity
     const bw = bandwidthMetrics(config.modulation, config.bitRateMbps, config.rollOffAlpha);
     const indBw = (config.bitRateMbps / spec.k) * (1 + config.rollOffAlpha);
     const indEta = config.bitRateMbps / indBw;
     const etaDiff = Math.abs(bw.spectralEfficiency - indEta);
 
-    // Check 5: Statistical sample size & zero-error detection limit guardrail
     const isZeroErr = result.bitErrors === 0;
     const ratioToTheo =
       result.theoreticalBer > 0 && !isZeroErr
@@ -128,12 +123,15 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
     ];
   }, [result, config, spec]);
 
+  const passCount = checks.filter((c) => c.status === 'PASS').length;
+  const empSigma2Avg = 0.5 * (result.empiricalNoiseVarI + result.empiricalNoiseVarQ);
+
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#1D4ED8]">Independent Verification</p>
+          <p className="text-xs font-semibold text-[#1D4ED8]">Independent Verification</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0A0A0A] sm:text-3xl">
             Numerical Validation &amp; Statistical Limits
           </h1>
@@ -141,7 +139,7 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
             Five independent cross-checks validating the simulator’s math, AWGN variance, bandwidth
             identities, and error-count confidence limits for{' '}
             <strong className="text-[#0A0A0A]">{config.modulation}</strong> at{' '}
-            <span className="font-mono">Eb/N0 = {config.ebN0Db.toFixed(1)} dB</span>.
+            <MathTex tex={`E_b/N_0 = ${config.ebN0Db.toFixed(1)}\\text{ dB}`} />.
           </p>
         </div>
 
@@ -149,14 +147,14 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
           <button
             type="button"
             onClick={onRerunChecks}
-            className="px-4 py-2 text-xs font-semibold text-[#0A0A0A] bg-white border border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-semibold text-[#0A0A0A] bg-white border border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             New Random Seed
           </button>
           <button
             type="button"
             onClick={onRunHighSample}
-            className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-2 text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Run 100,000-Bit Proof
           </button>
@@ -189,49 +187,111 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
         </div>
       )}
 
-      {/* Checks List */}
-      <div className="divide-y divide-slate-200 border border-slate-200">
-        {checks.map((c) => {
-          const statusColor =
-            c.status === 'PASS'
-              ? 'text-[#1D4ED8]'
-              : c.status === 'WARN'
-              ? 'text-[#DC2626]'
-              : 'text-[#0A0A0A]';
-          const statusGlyph = c.status === 'PASS' ? '✓' : c.status === 'WARN' ? '✕' : '▲';
-          return (
-            <div key={c.id} className="grid gap-4 p-5 md:grid-cols-12 md:items-start bg-white">
-              <div className="md:col-span-5">
-                <div className="flex items-center gap-2">
-                  <span className={`font-mono text-xs font-bold ${statusColor}`}>
-                    {statusGlyph} {c.status}
-                  </span>
-                  <h2 className="text-sm font-bold text-[#0A0A0A]">{c.title}</h2>
-                </div>
-                <p className="mt-1 text-xs text-[#475569]">{c.method}</p>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#334155]">{c.explanation}</p>
-              </div>
-              <div className="md:col-span-7 grid gap-2 sm:grid-cols-3 font-mono text-xs tabular-nums bg-[#F6F8FA] p-3 border border-slate-200">
-                <div>
-                  <div className="font-sans text-[11px] font-medium text-[#475569]">Primary</div>
-                  <div className="mt-0.5 text-[#0A0A0A]">{c.primaryValue}</div>
-                </div>
-                <div>
-                  <div className="font-sans text-[11px] font-medium text-[#475569]">Independent Check</div>
-                  <div className="mt-0.5 text-[#0A0A0A]">{c.independentValue}</div>
-                </div>
-                <div>
-                  <div className="font-sans text-[11px] font-medium text-[#475569]">Difference / Limit</div>
-                  <div className={`mt-0.5 font-semibold ${statusColor}`}>{c.delta}</div>
-                </div>
-              </div>
+      {/* Main Split: Vertical Larger KPI Column + 5 Independent Checks */}
+      <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+        {/* Vertical Larger KPI Stack */}
+        <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">Checks Passing</span>
+              <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
             </div>
-          );
-        })}
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              {passCount} / {checks.length}
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">
+              Independent formula &amp; moment checks
+            </div>
+          </div>
+
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">
+                Empirical Energy <MathTex tex="\hat{E}_s" />
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02</span>
+            </div>
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              {result.empiricalEs.toFixed(4)}
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">Target normalized value: 1.0000</div>
+          </div>
+
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">
+                Empirical Variance <MathTex tex="\hat{\sigma}^2" />
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-[#DC2626]">03</span>
+            </div>
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              {empSigma2Avg.toFixed(4)}
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">
+              Over {result.symbolsTransmitted.toLocaleString()} symbols
+            </div>
+          </div>
+
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">
+                Detection Limit <MathTex tex="1/N" />
+              </span>
+              <span className="font-mono text-[11px] font-semibold text-[#DC2626]">04</span>
+            </div>
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+              {result.berBounds.detectionLimit.toExponential(1)}
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">
+              {result.bitErrors.toLocaleString()} bit errors in {result.bitsTransmitted.toLocaleString()} bits
+            </div>
+          </div>
+        </div>
+
+        {/* Checks List */}
+        <div className="divide-y divide-slate-200 border border-slate-200 bg-white">
+          {checks.map((c) => {
+            const statusColor =
+              c.status === 'PASS'
+                ? 'text-[#1D4ED8]'
+                : c.status === 'WARN'
+                ? 'text-[#DC2626]'
+                : 'text-[#0A0A0A]';
+            const statusGlyph = c.status === 'PASS' ? '✓' : c.status === 'WARN' ? '✕' : '▲';
+            return (
+              <div key={c.id} className="p-5 space-y-3">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className={`font-mono text-xs font-bold ${statusColor}`}>
+                      {statusGlyph} {c.status}
+                    </span>
+                    <h2 className="text-sm font-bold text-[#0A0A0A]">{c.title}</h2>
+                  </div>
+                  <p className="mt-1 text-xs text-[#475569]">{c.method}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[#334155]">{c.explanation}</p>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-3 font-mono text-xs tabular-nums bg-[#F6F8FA] p-3 border border-slate-200">
+                  <div>
+                    <div className="font-sans text-[11px] font-medium text-[#475569]">Primary</div>
+                    <div className="mt-0.5 text-[#0A0A0A]">{c.primaryValue}</div>
+                  </div>
+                  <div>
+                    <div className="font-sans text-[11px] font-medium text-[#475569]">Independent Check</div>
+                    <div className="mt-0.5 text-[#0A0A0A]">{c.independentValue}</div>
+                  </div>
+                  <div>
+                    <div className="font-sans text-[11px] font-medium text-[#475569]">Difference / Limit</div>
+                    <div className={`mt-0.5 font-semibold ${statusColor}`}>{c.delta}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Core Reference Equations */}
-      <div className="border border-slate-200 bg-[#F6F8FA] p-4 grid gap-4 md:grid-cols-2">
+      <div className="border border-slate-200 bg-[#F6F8FA] p-5 grid gap-4 md:grid-cols-2">
         <div>
           <div className="text-xs font-bold text-[#1D4ED8]">Simpson Integration Reference</div>
           <MathTex
@@ -249,7 +309,7 @@ export const ValidationView: React.FC<ValidationViewProps> = ({
       </div>
 
       {/* Rule of Thumb Table */}
-      <div className="border border-slate-200 p-5">
+      <div className="border border-slate-200 p-5 bg-white">
         <h2 className="text-sm font-bold text-[#0A0A0A]">
           Recommended Minimum Sample Size (Rule of Three &amp; 10-Error Rule)
         </h2>

@@ -52,7 +52,6 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
   }, [fixedEbN0, bitRateMbps, rollOffAlpha, isGray]);
 
   const sameBwRows = useMemo(() => {
-    // Fixed channel bandwidth B and roll-off alpha fixes symbol rate Rs = B / (1 + alpha)
     const rsMBaud = fixedBwMHz / (1 + rollOffAlpha);
     return MODULATION_ORDER.map((id) => {
       const spec = MODULATIONS[id];
@@ -93,15 +92,23 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
   }, [targetBer, bitRateMbps, rollOffAlpha, isGray]);
 
   const maxBwSameEbN0 = Math.max(...sameEbN0Rows.map((r) => r.bwMHz));
+  const minBwSameEbN0 = sameEbN0Rows.reduce((b, r) => (r.bwMHz < b.bwMHz ? r : b), sameEbN0Rows[0]);
+  const bestBerSameEbN0 = sameEbN0Rows.reduce((b, r) => (r.ber < b.ber ? r : b), sameEbN0Rows[0]);
+
   const maxRbSameBw = Math.max(...sameBwRows.map((r) => r.achievedRb));
+  const topRbRow = sameBwRows.reduce((b, r) => (r.achievedRb > b.achievedRb ? r : b), sameBwRows[0]);
+  const bestBerSameBw = sameBwRows.reduce((b, r) => (r.ber < b.ber ? r : b), sameBwRows[0]);
+
   const maxReqEb = Math.max(...sameBerRows.map((r) => r.reqEbN0));
+  const lowestEbRow = sameBerRows.reduce((b, r) => (r.reqEbN0 < b.reqEbN0 ? r : b), sameBerRows[0]);
+  const narrowestBerRow = sameBerRows.reduce((b, r) => (r.bwMHz < b.bwMHz ? r : b), sameBerRows[0]);
 
   return (
     <div className="space-y-8">
       {/* Header */}
       <div className="flex flex-col gap-3 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-xs font-medium text-[#1D4ED8]">Fair Comparison Analysis</p>
+          <p className="text-xs font-semibold text-[#1D4ED8]">Fair Comparison Analysis</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0A0A0A] sm:text-3xl">
             Controlled Modulation Comparisons
           </h1>
@@ -111,7 +118,8 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
             <span className="font-semibold text-[#0A0A0A]">
               {isGray ? 'Gray' : 'Natural Binary'}
             </span>
-            {' · '}Roll-off α = <span className="font-mono">{rollOffAlpha.toFixed(2)}</span>
+            {' · '}Roll-off <MathTex tex="\alpha" /> ={' '}
+            <span className="font-mono">{rollOffAlpha.toFixed(2)}</span>
           </p>
         </div>
 
@@ -128,7 +136,7 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setMode(tab.id)}
-              className={`px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border ${
+              className={`px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 border cursor-pointer ${
                 mode === tab.id
                   ? 'bg-[#1D4ED8] text-white border-[#1D4ED8]'
                   : 'bg-white text-[#0A0A0A] border-slate-300 hover:border-[#1D4ED8] hover:text-[#1D4ED8]'
@@ -142,9 +150,63 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
 
       {/* Case (i): Same Eb/N0 */}
       {mode === 'same-ebn0' && (
-        <div className="space-y-6">
-          <div className="grid gap-6 border border-slate-200 bg-[#F6F8FA] p-5 md:grid-cols-3">
-            <div className="md:col-span-2">
+        <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+          {/* Vertical Larger KPI Stack */}
+          <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">
+                  Fixed <MathTex tex="E_b/N_0" />
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+                {fixedEbN0.toFixed(1)} <span className="text-sm font-medium text-[#475569]">dB</span>
+              </div>
+              <input
+                id="cmp-ebn0"
+                type="range"
+                min={0}
+                max={18}
+                step={0.5}
+                value={fixedEbN0}
+                onChange={(e) => setFixedEbN0(Number(e.target.value))}
+                aria-label="Fixed Eb/N0"
+                className="sim-slider mt-3"
+              />
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">Lowest BER</span>
+                <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                {bestBerSameEbN0.id}
+              </div>
+              <div className="mt-1 font-mono text-xs tabular-nums text-[#DC2626]">
+                {bestBerSameEbN0.ber < 1e-9 ? '< 1e-9' : bestBerSameEbN0.ber.toExponential(2)}
+              </div>
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">Narrowest Bandwidth</span>
+                <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+                {minBwSameEbN0.bwMHz.toFixed(2)}{' '}
+                <span className="text-sm font-medium text-[#475569]">MHz</span>
+              </div>
+              <div className="mt-1 text-xs text-[#334155]">
+                {minBwSameEbN0.id} · <MathTex tex={`\\eta = ${minBwSameEbN0.eta.toFixed(2)}`} />
+              </div>
+            </div>
+          </div>
+
+          {/* Right Stage */}
+          <div className="space-y-6">
+            <div className="border border-slate-200 bg-[#F6F8FA] p-5">
               <h2 className="text-sm font-bold text-[#0A0A0A]">
                 Constraint held fixed vs. what changes
               </h2>
@@ -160,28 +222,8 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
                 raising BER.
               </p>
             </div>
-            <div className="flex flex-col justify-center gap-2">
-              <div className="flex items-center justify-between text-xs font-medium text-[#0A0A0A]">
-                <label htmlFor="cmp-ebn0">Fixed Eb/N0</label>
-                <span className="font-mono tabular-nums text-[#1D4ED8]">
-                  {fixedEbN0.toFixed(1)} dB
-                </span>
-              </div>
-              <input
-                id="cmp-ebn0"
-                type="range"
-                min={0}
-                max={18}
-                step={0.5}
-                value={fixedEbN0}
-                onChange={(e) => setFixedEbN0(Number(e.target.value))}
-                className="sim-slider"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 overflow-x-auto">
+            <div className="overflow-x-auto border border-slate-200 bg-white p-4">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b-2 border-[#0A0A0A] text-[#0A0A0A]">
@@ -229,9 +271,9 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </p>
             </div>
 
-            <div className="lg:col-span-5 border border-slate-200 p-4">
+            <div className="border border-slate-200 p-5 bg-white">
               <h3 className="text-xs font-semibold text-[#0A0A0A]">
-                Occupied Bandwidth B (MHz) at Rb = {bitRateMbps.toFixed(1)} Mbps
+                Occupied Bandwidth <MathTex tex="B" /> (MHz) at <MathTex tex={`R_b = ${bitRateMbps.toFixed(1)}\\text{ Mbps}`} />
               </h3>
               <div className="mt-4 space-y-3">
                 {sameEbN0Rows.map((row) => (
@@ -261,9 +303,72 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
 
       {/* Case (ii): Same Bandwidth */}
       {mode === 'same-bandwidth' && (
-        <div className="space-y-6">
-          <div className="grid gap-6 border border-slate-200 bg-[#F6F8FA] p-5 md:grid-cols-3">
-            <div className="md:col-span-1">
+        <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+          {/* Vertical Larger KPI Stack */}
+          <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">
+                  Fixed Bandwidth <MathTex tex="B" />
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+                {fixedBwMHz} <span className="text-sm font-medium text-[#475569]">MHz</span>
+              </div>
+              <input
+                id="cmp-bw"
+                type="range"
+                min={1}
+                max={100}
+                step={1}
+                value={fixedBwMHz}
+                onChange={(e) => setFixedBwMHz(Number(e.target.value))}
+                aria-label="Fixed Bandwidth B"
+                className="sim-slider mt-3"
+              />
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">
+                  Fixed Channel SNR (<MathTex tex="E_s/N_0" />)
+                </span>
+                <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+                {channelSnrDb} <span className="text-sm font-medium text-[#475569]">dB</span>
+              </div>
+              <input
+                id="cmp-snr"
+                type="range"
+                min={2}
+                max={24}
+                step={0.5}
+                value={channelSnrDb}
+                onChange={(e) => setChannelSnrDb(Number(e.target.value))}
+                aria-label="Fixed Channel SNR"
+                className="sim-slider-red mt-3"
+              />
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">Highest Bit Rate</span>
+                <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                {topRbRow.achievedRb.toFixed(1)}{' '}
+                <span className="text-sm font-medium text-[#475569]">Mbps</span>
+              </div>
+              <div className="mt-1 text-xs text-[#334155]">
+                {topRbRow.id} · Lowest BER: {bestBerSameBw.id}
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="border border-slate-200 bg-[#F6F8FA] p-5">
               <h2 className="text-sm font-bold text-[#0A0A0A]">
                 Constraint held fixed vs. what changes
               </h2>
@@ -277,42 +382,8 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
                 transmit power is split across more bits.
               </p>
             </div>
-            <div className="flex flex-col justify-center gap-2">
-              <div className="flex items-center justify-between text-xs font-medium text-[#0A0A0A]">
-                <label htmlFor="cmp-bw">Fixed Bandwidth B</label>
-                <span className="font-mono tabular-nums text-[#1D4ED8]">{fixedBwMHz} MHz</span>
-              </div>
-              <input
-                id="cmp-bw"
-                type="range"
-                min={1}
-                max={100}
-                step={1}
-                value={fixedBwMHz}
-                onChange={(e) => setFixedBwMHz(Number(e.target.value))}
-                className="sim-slider"
-              />
-            </div>
-            <div className="flex flex-col justify-center gap-2">
-              <div className="flex items-center justify-between text-xs font-medium text-[#0A0A0A]">
-                <label htmlFor="cmp-snr">Fixed Channel SNR (Es/N0)</label>
-                <span className="font-mono tabular-nums text-[#DC2626]">{channelSnrDb} dB</span>
-              </div>
-              <input
-                id="cmp-snr"
-                type="range"
-                min={2}
-                max={24}
-                step={0.5}
-                value={channelSnrDb}
-                onChange={(e) => setChannelSnrDb(Number(e.target.value))}
-                className="sim-slider-red"
-              />
-            </div>
-          </div>
 
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 overflow-x-auto">
+            <div className="overflow-x-auto border border-slate-200 bg-white p-4">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b-2 border-[#0A0A0A] text-[#0A0A0A]">
@@ -351,7 +422,7 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </table>
             </div>
 
-            <div className="lg:col-span-5 border border-slate-200 p-4">
+            <div className="border border-slate-200 p-5 bg-white">
               <h3 className="text-xs font-semibold text-[#0A0A0A]">
                 Achievable Bit Rate (Mbps) inside {fixedBwMHz} MHz
               </h3>
@@ -383,9 +454,64 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
 
       {/* Case (iii): Same Target BER */}
       {mode === 'same-ber' && (
-        <div className="space-y-6">
-          <div className="grid gap-6 border border-slate-200 bg-[#F6F8FA] p-5 md:grid-cols-3">
-            <div className="md:col-span-2">
+        <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+          {/* Vertical Larger KPI Stack */}
+          <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">Target BER</span>
+                <span className="font-mono text-[11px] font-semibold text-[#DC2626]">01</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+                <MathTex tex={`10^{${Math.round(Math.log10(targetBer))}}`} />
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1">
+                {TARGET_BER_OPTIONS.map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setTargetBer(t)}
+                    className={`px-2 py-1 text-[11px] font-mono border transition-colors cursor-pointer ${
+                      targetBer === t
+                        ? 'bg-[#DC2626] text-white border-[#DC2626]'
+                        : 'bg-white text-[#0A0A0A] border-slate-300 hover:border-[#DC2626]'
+                    }`}
+                  >
+                    {t.toExponential(0)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">Lowest Power Required</span>
+                <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                {lowestEbRow.reqEbN0.toFixed(2)}{' '}
+                <span className="text-sm font-medium text-[#475569]">dB</span>
+              </div>
+              <div className="mt-1 text-xs text-[#334155]">{lowestEbRow.id} (reference floor)</div>
+            </div>
+
+            <div className="flex-1 flex flex-col justify-center p-5">
+              <div className="flex items-baseline justify-between">
+                <span className="text-xs font-semibold text-[#475569]">Narrowest Bandwidth</span>
+                <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+              </div>
+              <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+                {narrowestBerRow.bwMHz.toFixed(2)}{' '}
+                <span className="text-sm font-medium text-[#475569]">MHz</span>
+              </div>
+              <div className="mt-1 text-xs text-[#334155]">
+                {narrowestBerRow.id} (+{narrowestBerRow.penaltyVsBpsk.toFixed(2)} dB vs BPSK)
+              </div>
+            </div>
+          </div>
+
+          <div className="space-y-6">
+            <div className="border border-slate-200 bg-[#F6F8FA] p-5">
               <h2 className="text-sm font-bold text-[#0A0A0A]">
                 Constraint held fixed vs. what changes
               </h2>
@@ -399,29 +525,8 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
                 power–bandwidth trade-off.
               </p>
             </div>
-            <div className="flex flex-col justify-center gap-2">
-              <span className="text-xs font-medium text-[#0A0A0A]">Target BER</span>
-              <div className="flex flex-wrap gap-1">
-                {TARGET_BER_OPTIONS.map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setTargetBer(t)}
-                    className={`px-2.5 py-1.5 text-xs font-mono border transition-colors ${
-                      targetBer === t
-                        ? 'bg-[#DC2626] text-white border-[#DC2626]'
-                        : 'bg-white text-[#0A0A0A] border-slate-300 hover:border-[#DC2626]'
-                    }`}
-                  >
-                    {t.toExponential(0)}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
 
-          <div className="grid gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 overflow-x-auto">
+            <div className="overflow-x-auto border border-slate-200 bg-white p-4">
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b-2 border-[#0A0A0A] text-[#0A0A0A]">
@@ -462,9 +567,10 @@ export const FairComparisonView: React.FC<FairComparisonViewProps> = ({
               </table>
             </div>
 
-            <div className="lg:col-span-5 border border-slate-200 p-4">
+            <div className="border border-slate-200 p-5 bg-white">
               <h3 className="text-xs font-semibold text-[#0A0A0A]">
-                Required Eb/N0 (dB) for BER = {targetBer.toExponential(0)}
+                Required <MathTex tex="E_b/N_0" /> (dB) for BER ={' '}
+                <MathTex tex={`10^{${Math.round(Math.log10(targetBer))}}`} />
               </h3>
               <div className="mt-4 space-y-3">
                 {sameBerRows.map((row) => (

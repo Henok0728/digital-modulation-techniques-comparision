@@ -160,31 +160,68 @@ export const AboutView: React.FC<AboutViewProps> = ({
         </div>
       </div>
 
-      {/* Simple 3-Step Visual Explanation */}
-      <div className="grid gap-6 md:grid-cols-3">
-        <div className="border border-slate-200 p-5">
-          <div className="text-xs font-semibold text-[#1D4ED8]">Step 01</div>
-          <h2 className="mt-1 text-base font-bold text-[#0A0A0A]">Group Bits Into Symbols</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            A stream of 1s and 0s is bundled into small groups (1, 2, 3, or 4 bits at a time) and
-            assigned a dot on a chart called a <strong>constellation</strong>.
-          </p>
+      {/* Simple 3-Step Vertical Explanation + At-a-Glance Scope */}
+      <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+        {/* Vertical Larger Project Snapshot KPI Stack */}
+        <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">Modulations Covered</span>
+              <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">01</span>
+            </div>
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+              5 Schemes
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">BPSK, QPSK, 8-PSK, 16-QAM, 16-APSK</div>
+          </div>
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">Bits Per Pulse Range</span>
+              <span className="font-mono text-[11px] font-semibold text-[#DC2626]">02</span>
+            </div>
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+              1–4 <span className="text-sm font-medium text-[#475569]">bits</span>
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">From ultra-safe to high-speed packing</div>
+          </div>
+          <div className="flex-1 flex flex-col justify-center p-5">
+            <div className="flex items-baseline justify-between">
+              <span className="text-xs font-semibold text-[#475569]">Max Live Batch</span>
+              <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+            </div>
+            <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#DC2626]">
+              100k <span className="text-sm font-medium text-[#475569]">bits</span>
+            </div>
+            <div className="mt-1 text-xs text-[#334155]">Real random noise in your browser</div>
+          </div>
         </div>
-        <div className="border border-slate-200 p-5">
-          <div className="text-xs font-semibold text-[#DC2626]">Step 02</div>
-          <h2 className="mt-1 text-base font-bold text-[#0A0A0A]">Add Real Radio Static</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            In the real world, random interference nudges each received dot slightly off-target.
-            This app simulates genuine random noise so you see dots scatter live on screen.
-          </p>
-        </div>
-        <div className="border border-slate-200 p-5">
-          <div className="text-xs font-semibold text-[#1D4ED8]">Step 03</div>
-          <h2 className="mt-1 text-base font-bold text-[#0A0A0A]">Guess &amp; Count Errors</h2>
-          <p className="mt-2 text-sm leading-relaxed text-[#334155]">
-            The receiver picks whichever ideal dot is closest. If noise pushed a dot across a
-            border, that becomes an error—showing the trade-off between speed and reliability.
-          </p>
+
+        {/* Vertical 3-Step Plain-English Guide */}
+        <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+          <div className="flex-1 p-6">
+            <div className="text-xs font-semibold text-[#1D4ED8]">Step 01</div>
+            <h2 className="mt-1 text-lg font-bold text-[#0A0A0A]">Group Bits Into Symbols</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
+              A stream of 1s and 0s is bundled into small groups (1, 2, 3, or 4 bits at a time) and
+              assigned a dot on a chart called a <strong>constellation</strong>.
+            </p>
+          </div>
+          <div className="flex-1 p-6">
+            <div className="text-xs font-semibold text-[#DC2626]">Step 02</div>
+            <h2 className="mt-1 text-lg font-bold text-[#0A0A0A]">Add Real Radio Static</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
+              In the real world, random interference nudges each received dot slightly off-target.
+              This app simulates genuine random noise so you see dots scatter live on screen.
+            </p>
+          </div>
+          <div className="flex-1 p-6">
+            <div className="text-xs font-semibold text-[#1D4ED8]">Step 03</div>
+            <h2 className="mt-1 text-lg font-bold text-[#0A0A0A]">Guess &amp; Count Errors</h2>
+            <p className="mt-1.5 text-sm leading-relaxed text-[#334155]">
+              The receiver picks whichever ideal dot is closest. If noise pushed a dot across a
+              border, that becomes an error—showing the trade-off between speed and reliability.
+            </p>
+          </div>
         </div>
       </div>
 

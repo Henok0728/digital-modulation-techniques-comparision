@@ -256,34 +256,56 @@ export const ChallengeView: React.FC<ChallengeViewProps> = ({ onLoadScenario }) 
 
           <p className="text-sm leading-relaxed text-[#334155]">{scenario.environmentSummary}</p>
 
-          {/* Metrics Strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F6F8FA] p-4 border border-slate-200 font-mono tabular-nums">
-            <div>
-              <div className="font-sans text-[11px] text-[#475569]">
-                Req. <MathTex tex="E_b/N_0" />
+          {/* Vertical Larger KPI Stack */}
+          <div className="border border-slate-200 bg-[#F6F8FA] divide-y divide-slate-200">
+            <div className="flex items-baseline justify-between gap-4 p-4 sm:px-5">
+              <div>
+                <div className="text-xs font-semibold text-[#475569]">
+                  Required <MathTex tex="E_b/N_0" />
+                </div>
+                <div className="text-[11px] text-[#64748B]">
+                  Minimum energy-to-noise ratio to hit target BER
+                </div>
               </div>
-              <div className="text-sm font-bold text-[#0A0A0A]">{recReqEb.toFixed(2)} dB</div>
-            </div>
-            <div>
-              <div className="font-sans text-[11px] text-[#475569]">BER at Op. Pt</div>
-              <div className="text-sm font-bold text-[#DC2626]">
-                {recBerAtOp < 1e-8 ? '<1e-8' : recBerAtOp.toExponential(1)}
-              </div>
-            </div>
-            <div>
-              <div className="font-sans text-[11px] text-[#475569]">
-                Bandwidth <MathTex tex="B" />
-              </div>
-              <div className="text-sm font-bold text-[#1D4ED8]">
-                {recBw.bandwidthMHz.toFixed(2)} MHz
+              <div className="font-mono text-2xl font-bold tabular-nums text-[#0A0A0A] shrink-0">
+                {recReqEb.toFixed(2)} <span className="text-xs font-medium text-[#475569]">dB</span>
               </div>
             </div>
-            <div>
-              <div className="font-sans text-[11px] text-[#475569]">
-                Efficiency <MathTex tex="\eta" />
+            <div className="flex items-baseline justify-between gap-4 p-4 sm:px-5">
+              <div>
+                <div className="text-xs font-semibold text-[#475569]">BER at Operating Point</div>
+                <div className="text-[11px] text-[#64748B]">
+                  Expected bit error rate at {scenario.ebN0Db.toFixed(1)} dB
+                </div>
               </div>
-              <div className="text-sm font-bold text-[#0A0A0A]">
-                {recBw.spectralEfficiency.toFixed(2)} b/s/Hz
+              <div className="font-mono text-2xl font-bold tabular-nums text-[#DC2626] shrink-0">
+                {recBerAtOp < 1e-8 ? '< 1e-8' : recBerAtOp.toExponential(1)}
+              </div>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 p-4 sm:px-5">
+              <div>
+                <div className="text-xs font-semibold text-[#475569]">
+                  Occupied Bandwidth <MathTex tex="B" />
+                </div>
+                <div className="text-[11px] text-[#64748B]">
+                  Channel width required for {scenario.bitRateMbps} Mbps
+                </div>
+              </div>
+              <div className="font-mono text-2xl font-bold tabular-nums text-[#1D4ED8] shrink-0">
+                {recBw.bandwidthMHz.toFixed(2)} <span className="text-xs font-medium text-[#475569]">MHz</span>
+              </div>
+            </div>
+            <div className="flex items-baseline justify-between gap-4 p-4 sm:px-5">
+              <div>
+                <div className="text-xs font-semibold text-[#475569]">
+                  Spectral Efficiency <MathTex tex="\eta" />
+                </div>
+                <div className="text-[11px] text-[#64748B]">
+                  Payload bits carried per Hz of bandwidth
+                </div>
+              </div>
+              <div className="font-mono text-2xl font-bold tabular-nums text-[#0A0A0A] shrink-0">
+                {recBw.spectralEfficiency.toFixed(2)} <span className="text-xs font-medium text-[#475569]">b/s/Hz</span>
               </div>
             </div>
           </div>

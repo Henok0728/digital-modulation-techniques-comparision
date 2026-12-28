@@ -141,42 +141,60 @@ export default function App() {
     ? activeSpec.grayAvgBitDiff
     : activeSpec.binaryAvgBitDiff;
 
-  const navItems: { id: ActiveTab; label: string }[] = [
+  const navItems: { id: ActiveTab; label: string; isAction?: boolean }[] = [
     { id: 'simulator', label: 'Simulator' },
     { id: 'comparisons', label: 'Comparisons' },
     { id: 'cost', label: 'Energy & Cost' },
     { id: 'validation', label: 'Validation' },
+    { id: 'challenge', label: 'Choose Modulation', isAction: true },
     { id: 'about', label: 'About' },
   ];
 
   return (
     <div className="min-h-screen bg-white text-[#0A0A0A] flex flex-col">
-      {/* Top Bar Contract: 3 zones, crisp white with blue nav accent and red CTA */}
+      {/* Left-aligned navigation bar with white ground, blue rule, and rounded red Challenge nav button */}
       <header className="sticky top-0 z-30 border-b-2 border-[#1D4ED8] bg-white">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-8 px-4 sm:px-6">
-          {/* Zone 1: Single-line Brand Wordmark */}
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-start gap-8 px-4 sm:px-6">
+          {/* Brand Wordmark */}
           <button
             type="button"
             onClick={() => setActiveTab('simulator')}
-            className="text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
+            className="rounded-none text-lg font-bold tracking-tight whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span className="text-[#1D4ED8]">Mod</span>
             <span className="text-[#0A0A0A]">Lab</span>
           </button>
 
-          {/* Zone 2: Clean single-line navigation links */}
+          {/* Left-aligned Primary Navigation */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium"
+            className="hidden md:flex items-center gap-5 text-sm font-medium"
           >
             {navItems.map((item) => {
               const active = activeTab === item.id;
+              if (item.isAction) {
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-[#B91C1C] text-white ring-2 ring-red-200'
+                        : 'bg-[#DC2626] text-white hover:bg-[#B91C1C]'
+                    }`}
+                  >
+                    <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              }
               return (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
-                  className={`relative py-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`relative rounded-none py-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
                       ? 'text-[#1D4ED8] font-semibold'
                       : 'text-[#0A0A0A] hover:text-[#1D4ED8]'
@@ -190,34 +208,34 @@ export default function App() {
               );
             })}
           </nav>
-
-          {/* Zone 3: Single Primary Action Button */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveTab('challenge')}
-              className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Compass className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Choose the right modulation</span>
-              <span className="sm:hidden">Choose Link</span>
-            </button>
-          </div>
         </div>
 
-        {/* Mobile sub-nav strip */}
+        {/* Mobile left-aligned sub-nav strip */}
         <nav
           aria-label="Mobile navigation"
-          className="flex md:hidden overflow-x-auto border-t border-slate-200 bg-[#F6F8FA] px-2"
+          className="flex md:hidden items-center overflow-x-auto border-t border-slate-200 bg-[#F6F8FA] px-2 gap-1 py-1"
         >
           {navItems.map((item) => {
             const active = activeTab === item.id;
+            if (item.isAction) {
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white bg-[#DC2626] hover:bg-[#B91C1C] whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Compass className="h-3 w-3" aria-hidden="true" />
+                  <span>Choose Link</span>
+                </button>
+              );
+            }
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`px-3 py-2 text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 ${
+                className={`rounded-none px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 border-b-2 ${
                   active
                     ? 'border-[#DC2626] text-[#1D4ED8]'
                     : 'border-transparent text-[#0A0A0A]'
@@ -489,76 +507,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Primary Metrics Strip */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 border border-slate-200 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-                <div className="p-4">
-                  <div className="text-xs font-medium text-[#475569]">Measured BER</div>
-                  <div
-                    className={`mt-1 font-mono text-xl font-bold tabular-nums ${
-                      result.bitErrors === 0 ? 'text-[#DC2626]' : 'text-[#0A0A0A]'
-                    }`}
-                  >
-                    {result.bitErrors === 0
-                      ? `< ${result.berBounds.ruleOfThreeUpper.toExponential(2)}*`
-                      : result.measuredBer.toExponential(3)}
-                  </div>
-                  <div className="mt-1 font-mono text-[11px] tabular-nums text-[#334155]">
-                    {result.bitErrors.toLocaleString()} / {result.bitsTransmitted.toLocaleString()} bits · Theo:{' '}
-                    <span className="text-[#1D4ED8]">
-                      {result.theoreticalBer < 1e-8
-                        ? '<1e-8'
-                        : result.theoreticalBer.toExponential(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-4">
-                  <div className="text-xs font-medium text-[#475569]">Measured SER</div>
-                  <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#0A0A0A]">
-                    {result.symbolErrors === 0
-                      ? '0 obs.'
-                      : result.measuredSer.toExponential(3)}
-                  </div>
-                  <div className="mt-1 font-mono text-[11px] tabular-nums text-[#334155]">
-                    {result.symbolErrors.toLocaleString()} / {result.symbolsTransmitted.toLocaleString()} syms · Theo:{' '}
-                    <span className="text-[#1D4ED8]">
-                      {result.theoreticalSer < 1e-8
-                        ? '<1e-8'
-                        : result.theoreticalSer.toExponential(2)}
-                    </span>
-                  </div>
-                </div>
-
-                <div className="p-4">
-                  <div className="text-xs font-medium text-[#475569]">
-                    Occupied Bandwidth (<MathTex tex="B" />)
-                  </div>
-                  <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#1D4ED8]">
-                    {bw.bandwidthMHz.toFixed(2)}{' '}
-                    <span className="text-xs font-medium text-[#475569]">MHz</span>
-                  </div>
-                  <div className="mt-1 font-mono text-[11px] tabular-nums text-[#334155]">
-                    <MathTex tex="R_s" /> = {bw.symbolRateMBaud.toFixed(2)} MBaud ·{' '}
-                    <MathTex tex="\alpha" /> = {rollOffAlpha.toFixed(2)}
-                  </div>
-                </div>
-
-                <div className="p-4">
-                  <div className="text-xs font-medium text-[#475569]">
-                    Spectral Efficiency (<MathTex tex="\eta" />)
-                  </div>
-                  <div className="mt-1 font-mono text-xl font-bold tabular-nums text-[#0A0A0A]">
-                    {bw.spectralEfficiency.toFixed(2)}{' '}
-                    <span className="text-xs font-medium text-[#475569]">b/s/Hz</span>
-                  </div>
-                  <div className="mt-1 font-mono text-[11px] tabular-nums text-[#334155]">
-                    Ideal (<MathTex tex="\alpha=0" />): {bw.idealSpectralEfficiency.toFixed(2)} ·{' '}
-                    <MathTex tex="d_{\min}" /> = {activeSpec.dMin.toFixed(3)}
-                  </div>
-                </div>
-              </div>
-
-              {/* Explicit Zero-Error Guardrail Notice */}
+              {/* Zero-Error Guardrail Notice */}
               {result.bitErrors === 0 && (
                 <div className="border border-[#DC2626] bg-red-50/70 px-4 py-3 text-xs leading-relaxed text-[#0A0A0A]">
                   <strong className="text-[#DC2626]">
@@ -575,84 +524,182 @@ export default function App() {
                 </div>
               )}
 
-              {/* Primary Dual Plots */}
-              <div className="grid gap-6 xl:grid-cols-12 items-start">
-                {/* Constellation Diagram */}
-                <div className="xl:col-span-5 border border-slate-200 p-4">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <h2 className="text-sm font-bold text-[#0A0A0A]">Constellation &amp; Detection</h2>
-                    <span className="font-mono text-[11px] text-[#475569]">Es = 1.00 norm</span>
+              {/* Primary Stage: Tall Vertical KPI Column + Constellation Diagram */}
+              <div className="grid gap-6 xl:grid-cols-[270px_1fr] items-stretch">
+                {/* Vertical Larger KPI Stack */}
+                <div className="flex flex-col border border-slate-200 bg-white divide-y divide-slate-200">
+                  <div className="flex-1 flex flex-col justify-center p-5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-xs font-semibold text-[#475569]">Measured BER</span>
+                      <span className="font-mono text-[11px] font-semibold text-[#DC2626]">01</span>
+                    </div>
+                    <div
+                      className={`mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums ${
+                        result.bitErrors === 0 ? 'text-[#DC2626]' : 'text-[#0A0A0A]'
+                      }`}
+                    >
+                      {result.bitErrors === 0
+                        ? `< ${result.berBounds.ruleOfThreeUpper.toExponential(2)}*`
+                        : result.measuredBer.toExponential(3)}
+                    </div>
+                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                      {result.bitErrors.toLocaleString()} / {result.bitsTransmitted.toLocaleString()} bits
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#1D4ED8]">
+                      Theory:{' '}
+                      {result.theoreticalBer < 1e-8
+                        ? '< 1e-8'
+                        : result.theoreticalBer.toExponential(3)}
+                    </div>
                   </div>
-                  <ConstellationCanvas
-                    modulation={modulation}
-                    isGray={isGray}
-                    samples={result.plottedSamples}
-                    showDecisionBoundaries={showDecisionBoundaries}
-                    showNoisySamples={showNoisySamples}
-                    showErrorVectors={showErrorVectors}
-                    showBitLabels={showBitLabels}
-                    showDetectedRings={showDetectedRings}
-                    perSymbolDetectedCounts={result.perSymbolDetectedCounts}
-                  />
+
+                  <div className="flex-1 flex flex-col justify-center p-5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-xs font-semibold text-[#475569]">Measured SER</span>
+                      <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">02</span>
+                    </div>
+                    <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                      {result.symbolErrors === 0
+                        ? '0 obs.'
+                        : result.measuredSer.toExponential(3)}
+                    </div>
+                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                      {result.symbolErrors.toLocaleString()} / {result.symbolsTransmitted.toLocaleString()} syms
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#1D4ED8]">
+                      Theory:{' '}
+                      {result.theoreticalSer < 1e-8
+                        ? '< 1e-8'
+                        : result.theoreticalSer.toExponential(3)}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col justify-center p-5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-xs font-semibold text-[#475569]">
+                        Occupied Bandwidth (<MathTex tex="B" />)
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#1D4ED8]">03</span>
+                    </div>
+                    <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#1D4ED8]">
+                      {bw.bandwidthMHz.toFixed(2)}{' '}
+                      <span className="text-sm font-medium text-[#475569]">MHz</span>
+                    </div>
+                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                      <MathTex tex="R_s" /> = {bw.symbolRateMBaud.toFixed(2)} MBaud
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#475569]">
+                      Roll-off <MathTex tex="\alpha" /> = {rollOffAlpha.toFixed(2)}
+                    </div>
+                  </div>
+
+                  <div className="flex-1 flex flex-col justify-center p-5">
+                    <div className="flex items-baseline justify-between">
+                      <span className="text-xs font-semibold text-[#475569]">
+                        Spectral Efficiency (<MathTex tex="\eta" />)
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[#DC2626]">04</span>
+                    </div>
+                    <div className="mt-2 font-mono text-[26px] leading-tight font-bold tabular-nums text-[#0A0A0A]">
+                      {bw.spectralEfficiency.toFixed(2)}{' '}
+                      <span className="text-sm font-medium text-[#475569]">b/s/Hz</span>
+                    </div>
+                    <div className="mt-1.5 font-mono text-[11px] tabular-nums text-[#334155]">
+                      Ideal (<MathTex tex="\alpha=0" />): {bw.idealSpectralEfficiency.toFixed(2)} b/s/Hz
+                    </div>
+                    <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[#475569]">
+                      <MathTex tex="d_{\min}" /> = {activeSpec.dMin.toFixed(3)}
+                    </div>
+                  </div>
                 </div>
 
-                {/* BER / SER Curve */}
-                <div className="xl:col-span-7 border border-slate-200 p-4">
-                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                {/* Constellation Diagram */}
+                <div className="border border-slate-200 p-5 flex flex-col justify-between bg-white">
+                  <div className="mb-3 flex items-center justify-between gap-2">
                     <div>
-                      <h2 className="text-sm font-bold text-[#0A0A0A]">
-                        Theoretical &amp; Measured {curveMode} vs. Eb/N0
-                      </h2>
+                      <h2 className="text-sm font-bold text-[#0A0A0A]">Constellation &amp; Detection</h2>
                       <p className="text-[11px] text-[#475569]">
-                        Hover plot for exact values across all curves ({isGray ? 'Gray' : 'Binary'}).
+                        Hover any point to inspect transmitted bits, detected symbol, and noise vector.
                       </p>
                     </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      <div className="flex border border-slate-300">
-                        {(['BER', 'SER'] as const).map((m) => (
-                          <button
-                            key={m}
-                            type="button"
-                            onClick={() => setCurveMode(m)}
-                            className={`px-2.5 py-1 text-xs font-semibold cursor-pointer ${
-                              curveMode === m
-                                ? 'bg-[#1D4ED8] text-white'
-                                : 'bg-white text-[#0A0A0A] hover:text-[#1D4ED8]'
-                            }`}
-                          >
-                            {m}
-                          </button>
-                        ))}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowAllCurves((v) => !v)}
-                        className={`px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
-                          showAllCurves
-                            ? 'border-[#DC2626] text-[#DC2626] bg-red-50/50'
-                            : 'border-slate-300 text-[#0A0A0A] bg-white'
-                        }`}
-                      >
-                        {showAllCurves ? 'All 5 Curves' : 'Active Only'}
-                      </button>
-                    </div>
+                    <span className="font-mono text-[11px] text-[#475569] shrink-0">
+                      <MathTex tex="E_s = 1.00" />
+                    </span>
                   </div>
-                  <BerCurveChart
-                    activeModulation={modulation}
-                    activeEbN0Db={ebN0Db}
-                    measuredBer={result.measuredBer}
-                    measuredSer={result.measuredSer}
-                    bitErrors={result.bitErrors}
-                    symbolErrors={result.symbolErrors}
-                    isGray={isGray}
-                    mode={curveMode}
-                    showAllModulations={showAllCurves}
-                    sweepPoints={activeSweepPoints}
-                    zeroErrorUpperBound={
-                      result.bitErrors === 0 ? result.berBounds.exactZeroUpper95 : undefined
-                    }
-                  />
+                  <div className="flex-1 flex items-center justify-center">
+                    <ConstellationCanvas
+                      modulation={modulation}
+                      isGray={isGray}
+                      samples={result.plottedSamples}
+                      showDecisionBoundaries={showDecisionBoundaries}
+                      showNoisySamples={showNoisySamples}
+                      showErrorVectors={showErrorVectors}
+                      showBitLabels={showBitLabels}
+                      showDetectedRings={showDetectedRings}
+                      perSymbolDetectedCounts={result.perSymbolDetectedCounts}
+                      size={480}
+                    />
+                  </div>
                 </div>
+              </div>
+
+              {/* Full-Width BER / SER Curve */}
+              <div className="border border-slate-200 p-5 bg-white">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm font-bold text-[#0A0A0A]">
+                      Theoretical &amp; Measured {curveMode} vs. <MathTex tex="E_b/N_0" />
+                    </h2>
+                    <p className="text-[11px] text-[#475569]">
+                      Hover plot for exact values across all curves ({isGray ? 'Gray' : 'Binary'}).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    <div className="flex gap-1 rounded-lg border border-slate-300 p-0.5 bg-slate-50">
+                      {(['BER', 'SER'] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setCurveMode(m)}
+                          className={`rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer ${
+                            curveMode === m
+                              ? 'bg-[#1D4ED8] text-white'
+                              : 'bg-transparent text-[#0A0A0A] hover:text-[#1D4ED8]'
+                          }`}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowAllCurves((v) => !v)}
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                        showAllCurves
+                          ? 'border-[#DC2626] text-[#DC2626] bg-red-50/50'
+                          : 'border-slate-300 text-[#0A0A0A] bg-white'
+                      }`}
+                    >
+                      {showAllCurves ? 'All 5 Curves' : 'Active Only'}
+                    </button>
+                  </div>
+                </div>
+                <BerCurveChart
+                  activeModulation={modulation}
+                  activeEbN0Db={ebN0Db}
+                  measuredBer={result.measuredBer}
+                  measuredSer={result.measuredSer}
+                  bitErrors={result.bitErrors}
+                  symbolErrors={result.symbolErrors}
+                  isGray={isGray}
+                  mode={curveMode}
+                  showAllModulations={showAllCurves}
+                  sweepPoints={activeSweepPoints}
+                  height={330}
+                  zeroErrorUpperBound={
+                    result.bitErrors === 0 ? result.berBounds.exactZeroUpper95 : undefined
+                  }
+                />
               </div>
 
               {/* Lower Inspector Panel */}
@@ -673,7 +720,7 @@ export default function App() {
                         key={t.id}
                         type="button"
                         onClick={() => setInspectorTab(t.id)}
-                        className={`px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border-b-2 ${
+                        className={`rounded-t-md rounded-b-none px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer border-b-2 ${
                           inspectorTab === t.id
                             ? 'border-[#1D4ED8] text-[#1D4ED8] bg-white'
                             : 'border-transparent text-[#334155] hover:text-[#0A0A0A]'
