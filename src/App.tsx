@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { RefreshCw, Play, RotateCcw, Download } from 'lucide-react';
 import {
   MODULATION_ORDER,
@@ -20,6 +20,7 @@ import { EnergyCostView } from './components/EnergyCostView';
 import { ValidationView } from './components/ValidationView';
 import { ChallengeView } from './components/ChallengeView';
 import { AboutView } from './components/AboutView';
+import { SplashScreen } from './components/SplashScreen';
 import { MathTex } from './components/MathTex';
 
 type ActiveTab = 'simulator' | 'comparisons' | 'cost' | 'validation' | 'about' | 'challenge';
@@ -38,11 +39,17 @@ const DEFAULT_CONFIG = {
 };
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<ActiveTab>('simulator');
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('about');
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>('bitmap');
   const [comparisonMode, setComparisonMode] = useState<
     'head-to-head' | 'same-ebn0' | 'same-bandwidth' | 'same-ber'
   >('head-to-head');
+
+  const handleSplashComplete = useCallback(() => {
+    setActiveTab('about');
+    setShowSplash(false);
+  }, []);
 
   // Simulator parameters
   const [modulation, setModulation] = useState<ModulationId>(DEFAULT_CONFIG.modulation);
@@ -183,13 +190,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-[#0A0A0A] flex flex-col">
+      {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       {/* Header with DCP Analysis logo + wordmark left and unified navigation rightmost */}
       <header className="sticky top-0 z-30 border-b-2 border-[#1D4ED8] bg-white">
         <div className="mx-auto flex h-14 sm:h-16 max-w-[1440px] items-center justify-between gap-4 lg:gap-8 px-3 sm:px-6">
           {/* Brand Logo + Wordmark */}
           <button
             type="button"
-            onClick={() => setActiveTab('simulator')}
+            onClick={() => setActiveTab('about')}
             className="flex items-center gap-2.5 rounded-none text-left whitespace-nowrap shrink-0 cursor-pointer"
           >
             <img
